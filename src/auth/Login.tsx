@@ -291,10 +291,10 @@ export default function Login({
           </form>
           <div className="secure-note">
             <LockKeyhole />
-            Access is restricted to Gateflow client admins.
+            Access is restricted to MYGateGuard client admins.
           </div>
         </div>
-        <div className="auth-footer">© {new Date().getFullYear()} Gateflow</div>
+        <div className="auth-footer">© {new Date().getFullYear()} MYGateGuard</div>
       </div>
       <dialog ref={help} aria-labelledby="help-title">
         <button
@@ -308,7 +308,7 @@ export default function Login({
         <KeyRound color="#057863" />
         <h2 id="help-title">Reset your password</h2>
         <p>
-          Contact your Gateflow administrator for help. If you have not
+          Contact your MYGateGuard administrator for help. If you have not
           activated your account yet, ask for a replacement setup code.
         </p>
         <button className="login-submit" onClick={() => help.current?.close()}>

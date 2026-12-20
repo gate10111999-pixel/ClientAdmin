@@ -24,7 +24,7 @@ export default function Session() {
     const sync =
       typeof BroadcastChannel === "undefined"
         ? null
-        : new BroadcastChannel("gateflow-client-admin-session");
+        : new BroadcastChannel("mygateguard-client-admin-session");
     channel.current = sync;
     if (sync)
       sync.onmessage = () =>
@@ -136,5 +136,5 @@ export default function Session() {
         </button>
       </div>
     );
-  return <Dashboard key={user.id} onLogout={signOut} busy={isLeaving} />;
+  return <Dashboard admin={user} key={user.email} onLogout={signOut} busy={isLeaving} />;
 }

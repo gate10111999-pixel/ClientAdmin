@@ -13,7 +13,7 @@ export class ApiError extends Error {
   }
 }
 const unavailable =
-  "Cannot reach Gateflow. Check your connection and make sure the Laravel server is running.";
+  "Cannot reach MYGateGuard. Check your connection and make sure the Laravel server is running.";
 function csrfToken() {
   const cookie = document.cookie
     .split("; ")
@@ -25,7 +25,7 @@ function csrfToken() {
     );
   return decodeURIComponent(cookie.slice("XSRF-TOKEN=".length));
 }
-async function request(path: string, body?: Record<string, string>) {
+export async function request(path: string, body?: Record<string, string>) {
   const headers: Record<string, string> = {
     Accept: "application/json",
     "X-Requested-With": "XMLHttpRequest",
@@ -46,10 +46,15 @@ async function request(path: string, body?: Record<string, string>) {
       signal: controller.signal,
     });
     if (!res.ok) {
+      if (
+        path.startsWith("/api/client/desk") &&
+        [409, 422].includes(res.status)
+      )
+        throw new ApiError(res.status, (await res.json()).message);
       const errors: Record<number, string> = {
         401: "Check your email and password, or ask your administrator to confirm access.",
         403: "This account does not have active Client Admin access.",
-        404: "The Gateflow endpoint was not found. Check the Laravel routes.",
+        404: "The MYGateGuard endpoint was not found. Check the Laravel routes.",
         419: "Your session expired. Please try again.",
         422: path.endsWith("/activate")
           ? "Check the setup code and new password. Expired codes must be replaced."

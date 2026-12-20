@@ -1,0 +1,501 @@
+.desk {
+  font:
+    14px "Manrope Variable",
+    Arial,
+    sans-serif;
+  min-height: 100dvh;
+  color: #152e3a;
+  background: #f4f7f9;
+  --green: #007b68;
+  --muted: #5a6d7a;
+}
+.desk button {
+  font-size: 13px;
+  font-weight: 700;
+  min-height: 40px;
+}
+.desk button:disabled {
+  opacity: 0.6;
+  cursor: wait;
+}
+.desk aside {
+  width: 242px;
+  position: fixed;
+  inset: 0 auto 0 0;
+  background: #0d2933;
+  color: white;
+  padding: 0 15px;
+  display: flex;
+  flex-direction: column;
+  z-index: 4;
+  overflow: auto;
+}
+.desk .logo {
+  display: flex;
+  align-items: center;
+  min-height: 78px;
+  padding: 0 10px;
+  border-bottom: 1px solid #ffffff1a;
+}
+.logo strong {
+  font-size: 22px;
+  letter-spacing: -1px;
+  gap: 8px;
+}
+.logo svg {
+  width: 32px;
+  height: 32px;
+  fill: #48dbb5;
+}
+.desk nav {
+  flex: 1;
+  padding-bottom: 20px;
+}
+.desk nav small {
+  display: block;
+  color: #92aeb7;
+  font-weight: 750;
+  text-transform: uppercase;
+  font-size: 10px;
+  letter-spacing: 1.6px;
+  margin: 24px 14px 9px;
+}
+.desk aside button {
+  background: none;
+  color: #d7e5ea;
+  border: 0;
+  justify-content: flex-start;
+  width: 100%;
+  gap: 13px;
+  min-height: 42px;
+  margin: 2px 0;
+  font-weight: 600;
+}
+.desk aside button:hover {
+  background: #193b45;
+}
+.desk aside [aria-current] {
+  background: #0a796b;
+  color: white;
+}
+.desk aside .out {
+  margin: 12px 0 18px;
+  border: 1px solid #ffffff24;
+}
+.desk .work {
+  margin-left: 242px;
+}
+.desk header {
+  height: 78px;
+  background: white;
+  border-bottom: 1px solid #e0e7ec;
+  padding: 0 3.4%;
+}
+.desk header > svg {
+  color: var(--green);
+}
+.desk header b,
+.identity > div {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.desk .code {
+  font: 600 11px Arial;
+  background: #edf3f5;
+  padding: 5px 7px;
+  border-radius: 5px;
+  white-space: nowrap;
+}
+.desk span {
+  color: var(--muted);
+  font-size: 13px;
+}
+.identity {
+  margin-left: auto;
+  display: flex;
+  gap: 10px;
+  align-items: center;
+  max-width: 44%;
+  font-weight: 750;
+}
+.identity span,
+.desk td span {
+  display: block;
+  font-size: 12px;
+  margin-top: 3px;
+  font-weight: 500;
+}
+.desk i {
+  height: 39px;
+  width: 39px;
+  border-radius: 12px;
+  background: #dcf6ed;
+  color: var(--green);
+  font-style: normal;
+  display: grid;
+  place-items: center;
+  flex: none;
+}
+.identity i {
+  border-radius: 50%;
+}
+.desk main {
+  padding: 30px 3.4%;
+  max-width: 1600px;
+  margin: auto;
+}
+.desk .heading,
+.desk .sectiontitle,
+.desk .tools {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+.heading > div,
+.sectiontitle h2 {
+  margin-right: auto;
+}
+.desk h1 {
+  font-size: clamp(22px, 2.1vw, 32px);
+  letter-spacing: -1px;
+  margin: 0 0 6px;
+  line-height: 1.2;
+}
+.heading span svg {
+  width: 15px;
+  margin-right: 6px;
+}
+.desk .primary {
+  background: var(--green);
+  border: 0;
+  color: white;
+  padding: 12px 18px;
+}
+.desk .cards {
+  display: grid;
+  grid-template-columns: repeat(4, 1fr);
+  gap: 16px;
+  margin: 26px 0;
+}
+.desk section,
+.desk .cards button {
+  background: white;
+  border: 1px solid #dfe7ec;
+  border-radius: 16px;
+  box-shadow: 0 3px 6px #14354804;
+  overflow: hidden;
+  min-width: 0;
+}
+.desk .cards button {
+  display: grid;
+  grid-template-columns: 42px 1fr auto;
+  gap: 3px 10px;
+  text-align: left;
+  padding: 21px 16px;
+}
+.cards i,
+.cards button > svg {
+  grid-row: 1/3;
+}
+.cards button > svg {
+  grid-column: 3;
+  color: #94a4af;
+  width: 16px;
+}
+.cards button:nth-child(2) i {
+  background: #e8efff;
+  color: #4266bd;
+}
+.cards button:nth-child(3) i {
+  background: #f2eaff;
+  color: #8553cb;
+}
+.cards button:nth-child(4) i {
+  background: #fff0df;
+  color: #c3631b;
+}
+.cards b {
+  font-size: 28px;
+  line-height: 1.2;
+}
+.desk .split {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) 275px;
+  gap: 20px;
+  align-items: start;
+}
+.desk h2 {
+  font-size: 17px;
+  letter-spacing: -0.45px;
+  margin-block: 0;
+  overflow-wrap: anywhere;
+}
+.desk .sectiontitle {
+  padding: 17px 21px;
+  min-height: 70px;
+}
+.desk .sectiontitle button,
+.desk td button {
+  border: 0;
+  color: var(--green);
+  padding: 5px;
+  min-height: 32px;
+  white-space: nowrap;
+}
+.desk .table {
+  overflow: auto;
+}
+.desk table {
+  border-collapse: collapse;
+  width: 100%;
+  text-align: left;
+  font-size: 13px;
+}
+.desk td,
+.desk th {
+  padding: 15px 18px;
+  border-top: 1px solid #edf1f3;
+  max-width: 340px;
+  overflow-wrap: anywhere;
+}
+.desk th {
+  background: #f7f9fb;
+  font-weight: 700;
+  color: #596d7b;
+  font-size: 12px;
+}
+.desk td:first-child {
+  min-width: 145px;
+}
+.desk td:nth-child(2) {
+  min-width: 110px;
+  color: #46606e;
+}
+.desk td:nth-child(4) {
+  font-size: 12px;
+  color: #607481;
+  min-width: 100px;
+}
+.desk em {
+  background: #ebeff3;
+  color: #576879;
+  font: 600 12px Arial;
+  padding: 5px 9px;
+  border-radius: 16px;
+  white-space: nowrap;
+}
+.desk .Active,
+.desk .Resolved {
+  color: #007358;
+  background: #dcf7ee;
+}
+.desk .Inside {
+  color: #365eba;
+  background: #e9f0ff;
+}
+.desk .Open,
+.desk nav em {
+  color: #a64d0e;
+  background: #ffebd7;
+  margin-left: auto;
+}
+.desk .quick {
+  padding-bottom: 10px;
+}
+.illustration {
+  padding: 19px;
+  height: 142px;
+  background:
+    url(/community.svg) bottom center/100% 82% no-repeat,
+    linear-gradient(#cff0ea, #ffdfac);
+  margin-bottom: 10px;
+}
+.desk .quick button {
+  width: 100%;
+  border: 0;
+  justify-content: start;
+  padding: 15px 20px;
+  border-radius: 0;
+}
+.quick svg {
+  color: var(--green);
+}
+.quick svg:last-child {
+  margin-left: auto;
+  color: #81949d;
+  width: 16px;
+}
+.desk .tools {
+  padding: 0 20px 18px;
+  flex-wrap: wrap;
+}
+.tools label {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  flex: 1;
+  min-width: 160px;
+  padding-left: 12px;
+  border: 1px solid #dee5e6;
+  border-radius: 9px;
+}
+.tools input {
+  border: 0;
+  width: 100%;
+}
+.desk .empty {
+  text-align: center;
+  color: var(--muted);
+  padding: 65px 16px;
+}
+.empty svg {
+  width: 32px;
+  height: 32px;
+  margin-bottom: 12px;
+}
+.desk dialog {
+  width: min(460px, 95vw);
+  max-height: 92dvh;
+}
+.desk dialog .sectiontitle {
+  padding: 0;
+  min-height: 38px;
+}
+.desk form label {
+  display: grid;
+  gap: 5px;
+  font-size: 13px;
+  font-weight: 700;
+  margin: 12px 0;
+}
+.desk form input,
+.desk form select {
+  font-weight: 500;
+  padding: 10px;
+}
+.desk form .primary {
+  width: 100%;
+  margin-top: 10px;
+}
+.desk form p {
+  color: var(--muted);
+  font-size: 13px;
+}
+.desk [role="alert"],
+.desk .demo {
+  background: #fff0d9;
+  color: #854200;
+  padding: 12px;
+  border-radius: 9px;
+}
+.desk .demo {
+  margin: 0 0 20px;
+  font-size: 12px;
+}
+.desk .mobile,
+.desk aside .mobile,
+.desk .shade {
+  display: none;
+}
+@media (max-width: 1250px) {
+  .desk .cards button {
+    grid-template-columns: 1fr auto;
+    padding: 15px;
+  }
+  .cards button > svg {
+    display: none;
+  }
+  .cards i {
+    grid-column: 2;
+  }
+  .desk .split {
+    grid-template-columns: minmax(0, 1fr) 235px;
+    gap: 12px;
+  }
+}
+@media (max-width: 1020px) {
+  .desk aside {
+    display: none;
+  }
+  .desk aside.visible {
+    display: flex;
+  }
+  .desk .mobile,
+  .desk aside .mobile {
+    display: flex;
+    width: auto;
+    padding: 7px;
+  }
+  .desk .shade {
+    display: block;
+    position: fixed;
+    inset: 0;
+    background: #13273080;
+    z-index: 3;
+    width: 100%;
+  }
+  .desk .work {
+    margin: 0;
+  }
+}
+@media (max-width: 780px) {
+  .desk .split {
+    grid-template-columns: 100%;
+  }
+  .desk .cards {
+    grid-template-columns: 1fr 1fr;
+    gap: 10px;
+    margin: 18px 0;
+  }
+  .desk .quick {
+    grid-row: 1;
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    padding: 6px;
+  }
+  .desk .quick button {
+    font-size: 12px;
+    padding: 11px 6px;
+    gap: 5px;
+  }
+  .quick svg:last-child,
+  .illustration,
+  .identity > div,
+  .desk header > svg {
+    display: none;
+  }
+  .desk header {
+    height: 64px;
+  }
+  .desk main {
+    padding-top: 20px;
+  }
+  .desk .heading {
+    flex-wrap: wrap;
+  }
+  .heading > div {
+    width: 100%;
+  }
+  .desk .cards button {
+    padding: 12px;
+    gap: 3px;
+  }
+  .cards span {
+    font-size: 11px;
+  }
+  .cards i {
+    width: 32px;
+    height: 32px;
+  }
+  .desk .sectiontitle {
+    padding: 12px;
+  }
+  .desk td,
+  .desk th {
+    padding: 12px;
+  }
+  .desk form input {
+    font-size: 16px;
+  }
+}
