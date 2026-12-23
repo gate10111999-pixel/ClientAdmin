@@ -1,3 +1,4 @@
+import GuardFields, { loginName } from "./GuardFields";
 import { useEffect, useState, useRef, type FormEvent } from "react";
 import {
   LayoutDashboard,
@@ -84,6 +85,7 @@ type Item = {
   date: string;
   status: string;
   email?: string;
+  username?: string;
 };
 export type Desk = { site: string; code: number; items: Item[] };
 type Props = {
@@ -171,7 +173,9 @@ export default function Dashboard({ admin, busy, onLogout, sample }: Props) {
     setMenu(false);
     window.scrollTo(0, 0);
   }
-  function open(type: string, row?: Item) {
+  const [editingLogin, setEditingLogin] = useState(false);
+  function open(type: string, row?: Item, edit = false) {
+    setEditingLogin(edit);
     choose(type);
     select(row);
     warn("");
@@ -186,7 +190,11 @@ export default function Dashboard({ admin, busy, onLogout, sample }: Props) {
       (v, k) =>
         (data[k] = k.startsWith("password") ? String(v) : String(v).trim()),
     );
-    if (target)
+    if (editingLogin && target) {
+      if (data.password !== data.password_confirmation) return warn("Passwords do not match.");
+      data.kind = "guard-login";
+      data.id = String(target.id);
+    } else if (target)
       Object.assign(data, {
         kind: "status",
         id: String(target.id),
@@ -213,7 +221,7 @@ export default function Dashboard({ admin, busy, onLogout, sample }: Props) {
           id: Date.now(),
           name: target?.name ?? data.name,
           detail: target?.kind ?? data.detail,
-          email: data.email,
+          email: data.email, username: data.username,
           status: target
             ? data.status
             : member
@@ -265,7 +273,7 @@ export default function Dashboard({ admin, busy, onLogout, sample }: Props) {
   const rows = list.filter(
     (r) =>
       (!filter || r.status === filter) &&
-      [r.name, r.detail, r.kind, r.email]
+      [r.name, r.detail, r.kind, loginName(desk?.code, r.username) || r.email]
         .join(" ")
         .toLowerCase()
         .includes(query.trim().toLowerCase()),
@@ -502,7 +510,7 @@ export default function Dashboard({ admin, busy, onLogout, sample }: Props) {
                                 <b>{r.name}</b>
                                 <span>
                                   {r.kind}
-                                  {people && " · " + r.email}
+                                  {people && " · " + (loginName(desk?.code, r.username) || (r.kind === "Security guard" ? "Set login" : r.email))}
                                 </span>
                               </td>
                               <td>{r.detail}</td>
@@ -512,6 +520,11 @@ export default function Dashboard({ admin, busy, onLogout, sample }: Props) {
                               <td>{format(r.date)}</td>
                               {!home && !report && !log && (
                                 <td>
+                                  {!sample && r.kind === "Security guard" && r.status === "Active" && (
+                                    <button onClick={() => open(r.kind, r, true)}>
+                                      {r.username ? "Reset login" : "Set login"}
+                                    </button>
+                                  )}
                                   {labels[r.status] && (
                                     <button onClick={() => open(r.kind, r)}>
                                       {labels[r.status]}
@@ -562,7 +575,7 @@ export default function Dashboard({ admin, busy, onLogout, sample }: Props) {
           <div className="sectiontitle">
             <h2 id="dialogTitle">
               {target
-                ? labels[target.status] + " · " + target.name
+                ? (editingLogin ? "Set login" : labels[target.status]) + " · " + target.name
                 : actions[kind] || "Create user"}
             </h2>
             <button
@@ -574,7 +587,9 @@ export default function Dashboard({ admin, busy, onLogout, sample }: Props) {
               <X />
             </button>
           </div>
-          {target ? (
+          {editingLogin && target ? (
+            <GuardFields clientId={desk?.code} key={target.id} username={target.username} />
+          ) : target ? (
             <p>
               Change status from {target.status} to {transitions[target.status]}
               ?
@@ -605,7 +620,7 @@ export default function Dashboard({ admin, busy, onLogout, sample }: Props) {
                   placeholder={fields[kind][2]}
                 />
               </label>
-              {member && (
+              {kind === "Security guard" ? <GuardFields clientId={desk?.code} /> : member && (
                 <>
                   <label>
                     Email for sign-in
