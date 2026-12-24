@@ -1,0 +1,85 @@
+.at-bar,
+.at-bar form {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  flex-wrap: wrap;
+}
+.at-bar {
+  margin: 12px 0;
+}
+.at-bar > div,
+.at-bar h2 {
+  flex: 1;
+  min-width: 155px;
+  margin: 0;
+}
+.at-bar form {
+  margin-left: auto;
+}
+.at p,
+.at-stats article {
+  font-size: 13px;
+  line-height: 1.55;
+  color: #546c76;
+}
+.at button[aria-pressed="true"] {
+  background: #0c6458;
+  color: white;
+}
+.at-stats {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(130px, 1fr));
+  gap: 10px;
+  margin: 16px 0;
+}
+.at-stats article {
+  padding: 16px;
+  background: white;
+  border-radius: 14px;
+  border: 1px solid #dce6ea;
+}
+.at-stats strong {
+  display: block;
+  font-size: 24px;
+  color: #046354;
+}
+.at section .at-bar,
+.at-empty {
+  padding: 5px 16px;
+}
+.at .at-bar :is(input, select) {
+  max-width: 100%;
+  padding: 10px;
+}
+.at .at-bar strong {
+  margin-left: auto;
+  font-size: 12px;
+}
+.at table {
+  min-width: 1020px;
+}
+.at td span {
+  display: block;
+  color: #617582;
+  margin-top: 4px;
+}
+.at p[role="alert"] {
+  color: #a13021;
+  background: #fff0eb;
+  padding: 12px;
+}
+.at-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(145px, 1fr));
+  gap: 0 12px;
+}
+.at dialog img {
+  max-width: 100%;
+  max-height: 240px;
+}
+.at dialog label,
+.at dialog input {
+  min-width: 0;
+  width: 100%;
+}

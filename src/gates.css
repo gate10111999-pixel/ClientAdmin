@@ -1,0 +1,145 @@
+.gm-head,
+.gm-tools,
+.gm-row,
+.gm-tags {
+  display: flex;
+  gap: 8px;
+  align-items: center;
+  flex-wrap: wrap;
+}
+.gm-head > div,
+.gm-row > div,
+.gm-row > h2,
+.gm-tools input {
+  flex: 1;
+  min-width: 120px;
+  overflow-wrap: anywhere;
+}
+.gm p,
+.gm small {
+  color: #536a76;
+  line-height: 1.55;
+  margin: 6px 0;
+  font-size: 13px;
+}
+.gm .gm-tools {
+  margin: 18px 0;
+}
+.gm-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 360px), 1fr));
+  gap: 16px;
+  margin-bottom: 16px;
+}
+.gm article {
+  padding: 20px;
+  border-radius: 16px;
+  border: 1px solid #dfe8ec;
+  background: white;
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+.gm h2 {
+  font-size: 18px;
+  margin: 0;
+}
+.gm .gm-row i {
+  display: grid;
+  place-items: center;
+  width: 42px;
+  height: 42px;
+  background: #ddf6ef;
+  color: #007965;
+  border-radius: 13px;
+}
+.gm-tags span {
+  font-size: 12px;
+  border-radius: 8px;
+  background: #f0f5f8;
+  color: #385463;
+  padding: 5px 9px;
+}
+.gm-tags {
+  padding-bottom: 9px;
+}
+.gm-bottom {
+  border-top: 1px solid #e6edef;
+  padding-top: 14px;
+  margin-top: auto;
+  font-size: 12px;
+  font-weight: 600;
+}
+.desk .gm-row button {
+  width: 32px;
+  height: 32px;
+  min-height: 32px;
+  padding: 0;
+  color: #006753;
+  background: #effaf6;
+  border-color: #d1e9e3;
+}
+.gm-row button svg {
+  width: 16px;
+  height: 16px;
+}
+.desk .gm-row button.gm-off,
+.gm p[role="alert"] {
+  background: #fff3ef;
+  color: #a22d21;
+  border-color: #f6dbd3;
+}
+.desk .gm dialog {
+  width: min(600px, 94vw);
+  padding: 22px;
+}
+.gm-pair {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 0 14px;
+}
+.desk .gm form label {
+  margin: 8px 0;
+  min-width: 0;
+}
+.gm form select {
+  min-width: 0;
+  width: 100%;
+}
+.gm fieldset {
+  border: 1px solid #d9e7e6;
+  border-radius: 12px;
+  padding: 6px 12px;
+  background: #f7fbfa;
+  margin: 12px 0;
+  min-width: 0;
+}
+.gm legend {
+  font-size: 13px;
+  font-weight: 700;
+  color: #006959;
+}
+.desk .gm form fieldset label {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  margin: 6px 14px 6px 0;
+  overflow-wrap: anywhere;
+}
+.gm input[type="checkbox"] {
+  accent-color: #007561;
+}
+.gm dialog .gm-bottom {
+  margin-top: 12px;
+}
+@media (max-width: 520px) {
+  .gm-pair {
+    grid-template-columns: minmax(0, 1fr);
+  }
+  .gm-head > div {
+    flex-basis: 100%;
+  }
+  .gm-tools input {
+    flex-basis: 100%;
+  }
+}

@@ -1,3 +1,15 @@
+import AttendanceDashboard from "./Attendance";
+import { ClipboardCheck as AttendanceIcon } from "lucide-react";
+import ShiftManager from "./ShiftManager";
+import { Clock as ShiftClock } from "lucide-react";
+import GuardProfile from "./GuardProfile";
+import { Pencil as GuardEdit, KeyRound, Files as GuardFiles } from "lucide-react";
+import GateManager, {GateChoice} from "./GateManager";
+import ResidentDetails from "./ResidentDetails";
+import ResidentEdit from "./ResidentEdit";
+import { Power as ResidentPower } from "lucide-react";
+import {ResidentFields, FlatHistory} from "./ResidentFields";
+import PropertyManager from "./PropertyManager";
 import GuardFields, { loginName } from "./GuardFields";
 import { useEffect, useState, useRef, type FormEvent } from "react";
 import {
@@ -33,10 +45,14 @@ const nav = [
   ["Incidents", Siren],
   ["All users", Users, "People & access"],
   ["Security guards", ShieldCheck],
+  ["Shift management", ShiftClock],
   ["Residents", Building2],
-  ["Maintenance", Wrench, "Community"],
+  ["Property management", Building2, "Community"],
+  ["Gate management", DoorOpen],
+  ["Maintenance", Wrench],
   ["Notices", Megaphone],
   ["Reports", ChartColumn, "Insights"],
+  ["Guard attendance", AttendanceIcon],
   ["Activity log", History],
 ] as const;
 const kinds = [
@@ -48,7 +64,7 @@ const kinds = [
   "Notices",
 ];
 const fields: Record<string, string[]> = {
-  "Security guard": ["Full name", "Gate / shift", "Main gate · Day shift"],
+  "Security guard": ["Full name", "Duty note", "Day shift · reception"],
   Resident: ["Full name", "Block / flat", "Block A · 302"],
   Visitors: ["Visitor name", "Visiting / purpose", "A-302 · Guest"],
   Incidents: [
@@ -166,7 +182,14 @@ export default function Dashboard({ admin, busy, onLogout, sample }: Props) {
     window.addEventListener("keydown", esc);
     return () => window.removeEventListener("keydown", esc);
   }, []);
+  const [residentView,showResident]=useState<Item>()
+  const [guardView,showGuard]=useState<{id:number,tab:number}>()
+  function guardPage(id:number,tab:number){showGuard({id,tab});window.scrollTo(0,0)}
+  const [shiftGuard,setShiftGuard]=useState("")
   function go(title: string) {
+    setShiftGuard("")
+    showGuard(undefined)
+    showResident(undefined)
     setPage(title);
     search("");
     setFilter("");
@@ -174,7 +197,9 @@ export default function Dashboard({ admin, busy, onLogout, sample }: Props) {
     window.scrollTo(0, 0);
   }
   const [editingLogin, setEditingLogin] = useState(false);
+  const [formKey,setFormKey]=useState(0);
   function open(type: string, row?: Item, edit = false) {
+    setFormKey(n=>n+1);
     setEditingLogin(edit);
     choose(type);
     select(row);
@@ -200,7 +225,7 @@ export default function Dashboard({ admin, busy, onLogout, sample }: Props) {
         id: String(target.id),
         status: transitions[target.status],
       });
-    else if (!data.name || !data.detail)
+    else if (!data.name || (kind==="Resident" && !sample ? !data.unit_id : !data.detail))
       return warn("Please complete both fields.");
     else if (member && data.password !== data.password_confirmation)
       return warn("Passwords do not match.");
@@ -362,6 +387,12 @@ export default function Dashboard({ admin, busy, onLogout, sample }: Props) {
               Preview only · Use fictional details. Changes reset on reload.
             </p>
           )}
+          {guardView ? <GuardProfile key={guardView.id} record={guardView.id} initial={guardView.tab} back={()=>{showGuard(undefined);void refresh()}}/> : residentView ? <ResidentDetails key={residentView.id} record={residentView.id} status={residentView.status} back={()=>{showResident(undefined);void refresh()}}/> : page === "Guard attendance" ? (sample ? <p>Sign in to view attendance.</p> : <AttendanceDashboard/>) : page === "Shift management" ? (sample ? <p>Sign in to manage shifts.</p> : <ShiftManager key={shiftGuard} guard={shiftGuard} refresh={refresh}/>) : page === "Gate management" ? (sample ? <p>Sign in to manage gates.</p> : <GateManager items={desk?.items??[]} refresh={refresh}/>) : page === "Property management" ? <>
+            <div className="heading"><div><h1>Property management</h1></div></div>
+            {sample ? <p>Sign in to manage properties.</p> :
+              desk ? <PropertyManager site={desk.site}/> :
+              <p role="status">{error || "Loading community…"}</p>}
+          </> : <>
           <div className="heading">
             <div>
               <h1>{home ? "Community overview" : page}</h1>
@@ -394,7 +425,7 @@ export default function Dashboard({ admin, busy, onLogout, sample }: Props) {
                   onClick={() => open(add)}
                 >
                   <Plus />
-                  {actions[add] || "Add user"}
+                  {page==="Residents" ? "Add resident" : actions[add] || "Add user"}
                 </button>
               ))}
           </div>
@@ -437,7 +468,7 @@ export default function Dashboard({ admin, busy, onLogout, sample }: Props) {
                           : log
                             ? "Account and gate activity"
                             : people
-                              ? "User directory"
+                              ? (page==="Residents"?"Resident directory":"User directory")
                               : page === "Notices"
                                 ? "Saved drafts"
                                 : page + " register"}
@@ -507,7 +538,7 @@ export default function Dashboard({ admin, busy, onLogout, sample }: Props) {
                           {rows.slice(0, home ? 6 : undefined).map((r) => (
                             <tr key={r.id}>
                               <td>
-                                <b>{r.name}</b>
+                                {!sample && r.kind==="Security guard" ? <button className="rd-link" onClick={()=>guardPage(r.id,0)}>{r.name}</button> : !sample && r.kind==="Resident" ? <button className="rd-link" onClick={()=>{showResident(r);window.scrollTo(0,0)}}>{r.name}</button> : <b>{r.name}</b>}
                                 <span>
                                   {r.kind}
                                   {people && " · " + (loginName(desk?.code, r.username) || (r.kind === "Security guard" ? "Set login" : r.email))}
@@ -520,12 +551,20 @@ export default function Dashboard({ admin, busy, onLogout, sample }: Props) {
                               <td>{format(r.date)}</td>
                               {!home && !report && !log && (
                                 <td>
-                                  {!sample && r.kind === "Security guard" && r.status === "Active" && (
-                                    <button onClick={() => open(r.kind, r, true)}>
-                                      {r.username ? "Reset login" : "Set login"}
-                                    </button>
-                                  )}
-                                  {labels[r.status] && (
+                                  {!sample && r.kind==="Security guard" && <div className="re-actions">
+      <button title="Edit profile" aria-label={"Edit "+r.name} onClick={()=>guardPage(r.id,1)}><GuardEdit/></button>
+      <button title="Shift roster" aria-label={"Shifts for "+r.name} onClick={()=>{go("Shift management");setShiftGuard(String(r.id))}}><ShiftClock/></button>
+      <button title="Assign gates" aria-label={"Gates for "+r.name} onClick={()=>guardPage(r.id,3)}><DoorOpen/></button>
+      <button title="Documents" aria-label={"Documents for "+r.name} onClick={()=>guardPage(r.id,2)}><GuardFiles/></button>
+      {r.status==="Active" && <button title={r.username?"Reset login":"Set login"} aria-label={"Manage login for "+r.name} onClick={()=>open(r.kind,r,true)}><KeyRound/></button>}
+      {labels[r.status] && <button title={labels[r.status]} aria-label={labels[r.status]+" "+r.name} className={r.status==="Active"?"re-off":"re-on"} onClick={()=>open(r.kind,r)}><ResidentPower/></button>}
+    </div>}
+                                  {!sample && r.kind==="Resident" && <div className="re-actions">
+    <ResidentEdit record={r.id} name={r.name} refresh={refresh}/>
+    <FlatHistory record={r.id} name={r.name} refresh={refresh}/>
+    {labels[r.status] && <button title={labels[r.status]+" resident"} aria-label={labels[r.status]+" "+r.name} className={r.status==="Active"?"re-off":"re-on"} onClick={()=>open(r.kind,r)}><ResidentPower/></button>}
+    </div>}
+                                  {(sample || (r.kind!=="Resident" && r.kind!=="Security guard")) && labels[r.status] && (
                                     <button onClick={() => open(r.kind, r)}>
                                       {labels[r.status]}
                                     </button>
@@ -561,9 +600,11 @@ export default function Dashboard({ admin, busy, onLogout, sample }: Props) {
               </div>
             </>
           )}
+          </>}
         </main>
       </div>
       <dialog
+        className={!target && kind==="Resident" && !sample ? "re-create" : undefined}
         ref={modal}
         aria-labelledby="dialogTitle"
         onCancel={(e) => {
@@ -571,12 +612,12 @@ export default function Dashboard({ admin, busy, onLogout, sample }: Props) {
         }}
         onClose={() => modal.current?.querySelector("form")?.reset()}
       >
-        <form onSubmit={submit}>
+        <form key={formKey} onSubmit={submit}>
           <div className="sectiontitle">
             <h2 id="dialogTitle">
               {target
                 ? (editingLogin ? "Set login" : labels[target.status]) + " · " + target.name
-                : actions[kind] || "Create user"}
+                : kind==="Resident" ? "Add resident" : actions[kind] || "Create user"}
             </h2>
             <button
               type="button"
@@ -610,6 +651,7 @@ export default function Dashboard({ admin, busy, onLogout, sample }: Props) {
                 {fields[kind][0]}
                 <input name="name" required maxLength={120} />
               </label>
+              {kind==="Resident" && !sample ? <ResidentFields/> : (
               <label>
                 {fields[kind][1]}
                 <input
@@ -619,7 +661,7 @@ export default function Dashboard({ admin, busy, onLogout, sample }: Props) {
                   maxLength={300}
                   placeholder={fields[kind][2]}
                 />
-              </label>
+              </label>)}
               {kind === "Security guard" ? <GuardFields clientId={desk?.code} /> : member && (
                 <>
                   <label>
@@ -667,6 +709,7 @@ export default function Dashboard({ admin, busy, onLogout, sample }: Props) {
               )}
             </>
           )}
+          {!sample && kind==="Visitors" && <GateChoice exit={!!target}/>}
           {message && <p role="alert">{message}</p>}
           <button className="primary" disabled={saving}>
             {saving
@@ -674,7 +717,7 @@ export default function Dashboard({ admin, busy, onLogout, sample }: Props) {
               : target
                 ? "Confirm"
                 : member
-                  ? "Create account"
+                  ? (kind==="Resident" ? "Create resident" : "Create account")
                   : actions[kind]}
           </button>
         </form>

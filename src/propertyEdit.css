@@ -1,0 +1,23 @@
+.pm-box .pe-line {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) 40px;
+  align-items: center;
+  gap: 6px;
+}
+.pm-box .pe-icon {
+  padding: 0;
+  color: #006957;
+  background: #f2faf7;
+  border-color: #d4e8e1;
+}
+.pm-box .pe-icon:hover {
+  background: #dbf5eb;
+}
+.pm-box .pe-icon svg {
+  width: 16px;
+  height: 16px;
+}
+.pm-box .pe-line .pm-row {
+  min-width: 0;
+  overflow-wrap: anywhere;
+}

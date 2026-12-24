@@ -1,0 +1,81 @@
+.pm-box .ps-tools {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 7px;
+  margin: 4px 0 14px;
+}
+.pm-box .ps-tools input,
+.pm-box .ps-tools select {
+  padding: 9px;
+  font-size: 13px;
+  max-width: 100%;
+  min-height: 40px;
+}
+.pm-box .ps-tools input {
+  flex: 1 1 112px;
+}
+.pm-box .ps-tools select {
+  flex: 1 1 88px;
+}
+.pm-box .ps-tools button {
+  min-height: 32px;
+  color: #006957;
+}
+.pm-box .ps-line {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) 38px 38px;
+  gap: 4px;
+  align-items: center;
+}
+.pm-box .ps-line.no-edit {
+  grid-template-columns: minmax(0, 1fr) 38px;
+}
+.pm-box .ps-line .pm-row {
+  flex-wrap: wrap;
+  gap: 5px;
+  padding: 9px;
+  overflow-wrap: anywhere;
+  min-width: 0;
+}
+.pm-box .ps-line .pm-row small {
+  font-size: 11px;
+}
+.pm-box .ps-switch {
+  padding: 0;
+}
+.ps-switch svg {
+  width: 16px;
+}
+.ps-off {
+  color: #984017;
+  background: #fff7f1;
+  border-color: #f3dccb;
+}
+.ps-on {
+  color: #006745;
+  background: #dff9eb;
+  border-color: #b3e6cd;
+}
+.ps-actions {
+  display: flex;
+  gap: 10px;
+  justify-content: flex-end;
+}
+.ps-actions .ps-danger {
+  background: #a3321e;
+  color: white;
+}
+.ps-actions .ps-confirm {
+  background: #006957;
+  color: white;
+}
+.pm-box .ps-inactive .pm-row {
+  color: #596562;
+  background: #f4f6f7;
+  opacity: 1;
+}
+@media (min-width: 1021px) and (max-width: 1220px) {
+  .pm-grid {
+    grid-template-columns: 1fr;
+  }
+}

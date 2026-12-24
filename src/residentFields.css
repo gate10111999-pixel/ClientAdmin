@@ -1,0 +1,46 @@
+.desk .rf {
+  min-width: 0;
+  border: 1px solid #cfe5df;
+  background: #f5fbf9;
+  border-radius: 14px;
+  padding: 4px 14px 15px;
+  margin: 18px 0;
+}
+.rf legend {
+  padding: 0 6px;
+  color: #006957;
+  font-size: 14px;
+  font-weight: 700;
+}
+.rf-pair {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(130px, 100%), 1fr));
+  gap: 10px;
+}
+.desk .rf :is(label, select, input, div) {
+  min-width: 0;
+  width: 100%;
+}
+.desk .rf-pair label {
+  margin: 0;
+}
+.rf small {
+  color: #46615b;
+  line-height: 1.5;
+}
+.desk .rf-modal {
+  white-space: normal;
+  text-align: left;
+  overflow-wrap: anywhere;
+  color: #152e3a;
+}
+.desk .rf-entry {
+  border-left: 3px solid #007561;
+  padding: 12px;
+  background: #f4faf8;
+  margin: 12px 0;
+  border-radius: 6px;
+}
+.desk .rf-entry button {
+  color: #9d3827;
+}

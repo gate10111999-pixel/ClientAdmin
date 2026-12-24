@@ -1,0 +1,60 @@
+.pm-box .bp-launch {
+  width: 100%;
+  background: #006957;
+  color: white;
+  border: 0;
+  margin-bottom: 12px;
+}
+.desk dialog.bp-modal {
+  width: min(560px, 94vw);
+  border-radius: 20px;
+}
+.bp-modal fieldset {
+  border: 0;
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 4px 16px;
+  padding: 0;
+  margin: 0;
+  min-width: 0;
+}
+.desk .bp-modal label {
+  min-width: 0;
+  margin: 6px 0;
+}
+.bp-total {
+  background: #e4f7ef;
+  color: #005747;
+  border-radius: 12px;
+  font-weight: 750;
+  padding: 15px;
+  margin: 12px 0;
+}
+.bp-list {
+  overflow: auto;
+  max-height: 42vh;
+}
+.bp-list > div {
+  display: grid;
+  grid-template-columns: 1fr 2fr;
+  gap: 12px;
+  border-bottom: 1px solid #dae9e5;
+  padding: 12px 4px;
+  line-height: 1.6;
+}
+.bp-actions {
+  display: flex;
+  gap: 12px;
+  margin-top: 18px;
+}
+.desk .bp-actions .primary {
+  margin: 0;
+  flex: 1;
+  background: #006957;
+  color: white;
+}
+@media (max-width: 450px) {
+  .bp-modal fieldset {
+    grid-template-columns: 1fr;
+  }
+}

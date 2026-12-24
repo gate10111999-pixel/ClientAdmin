@@ -1,0 +1,158 @@
+.desk td .rd-link {
+  padding: 0;
+  min-height: 24px;
+  text-align: left;
+  color: #006d60;
+  white-space: normal;
+  overflow-wrap: anywhere;
+}
+.rd-link:hover {
+  text-decoration: underline;
+}
+.rd fieldset {
+  border: 0;
+  padding: 0;
+  margin: 18px 0;
+  min-width: 0;
+}
+.rd-hero,
+.rd-nav,
+.rd-line {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  flex-wrap: wrap;
+}
+.rd-hero {
+  background: linear-gradient(110deg, #0b3540, #08685e);
+  color: white;
+  border-radius: 18px 18px 0 0;
+  padding: 26px;
+}
+.rd-hero > div:nth-child(2),
+.rd-line > div {
+  flex: 1;
+  min-width: 120px;
+  overflow-wrap: anywhere;
+}
+.desk .rd h1 {
+  font-size: 24px;
+  color: white;
+  margin: 5px 0;
+}
+.rd-hero small {
+  font-size: 11px;
+  letter-spacing: 1.3px;
+  color: #a1eddd;
+}
+.rd-avatar {
+  width: 72px;
+  height: 72px;
+  display: grid;
+  place-items: center;
+  background: #d7f9ee;
+  border-radius: 50%;
+  color: #07544a;
+  font-size: 30px;
+  font-weight: 700;
+  overflow: hidden;
+}
+.rd-avatar img {
+  width: 72px;
+  height: 72px;
+  object-fit: cover;
+}
+.rd-nav {
+  background: white;
+  padding: 10px 14px;
+  border-radius: 0 0 16px 16px;
+  gap: 4px;
+}
+.rd-nav button {
+  border: 0;
+  color: #506575;
+}
+.rd-nav button[aria-pressed="true"],
+.rd p[role="status"],
+.desk .rd .Verified {
+  background: #def7ed;
+  color: #006554;
+}
+.rd-body {
+  display: grid;
+  grid-template-columns: minmax(0, 2fr) minmax(0, 3fr);
+  align-items: start;
+  gap: 18px;
+  margin-top: 18px;
+}
+.rd article {
+  background: white;
+  border: 1px solid #e0e8ea;
+  padding: 22px;
+  border-radius: 16px;
+  overflow-wrap: anywhere;
+  min-width: 0;
+}
+.rd h2 {
+  margin: 0;
+  font-size: 17px;
+}
+.rd p {
+  color: #536776;
+  line-height: 1.6;
+  font-size: 13px;
+  margin: 12px 0 5px;
+}
+.rd-line {
+  border-top: 1px solid #e3ebea;
+  margin-top: 16px;
+  padding-top: 15px;
+  gap: 7px;
+}
+.rd-line p {
+  margin: 4px 0 8px;
+}
+.desk .rd button {
+  min-height: 35px;
+  padding: 8px 10px;
+}
+.rd button svg {
+  width: 16px;
+  height: 16px;
+}
+.desk .rd form :is(input, select, textarea) {
+  width: 100%;
+  min-width: 0;
+  border: 1px solid #d3dfe2;
+  border-radius: 9px;
+  padding: 10px;
+  font: inherit;
+  font-weight: 500;
+}
+.rd form button,
+.rd form + button {
+  margin-top: 10px;
+}
+.rd .rd-del,
+.rd p[role="alert"],
+.desk .rd .Rejected {
+  color: #a73825;
+  background: #fff0ec;
+}
+.rd p[role] {
+  border-radius: 10px;
+  padding: 10px;
+}
+.desk .rd .Pending {
+  background: #fff3dc;
+  color: #905500;
+}
+@media (max-width: 950px) {
+  .rd-body {
+    grid-template-columns: minmax(0, 1fr);
+  }
+  .rd article,
+  .rd-hero {
+    padding: 16px;
+  }
+}
