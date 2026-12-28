@@ -1,0 +1,30 @@
+
+# Dependencies
+/node_modules/
+
+# Production build
+/dist/
+
+# Local backups
+/.mgg-backups/
+
+# macOS
+.DS_Store
+
+# Environment
+.env
+.env.*
+!.env.example
+
+# Logs
+*.log
+
+# Private keys
+*.pem
+*.p8
+*.key
+*firebase-adminsdk*.json
+
+# IDE
+.idea/
+.vscode/
