@@ -1,0 +1,149 @@
+.mggForm {
+  color: #143337;
+  font:
+    15px/1.5 Manrope,
+    system-ui,
+    sans-serif;
+  max-width: 1250px;
+  margin: auto;
+}
+.mggForm h1 {
+  font-size: 32px;
+  letter-spacing: -1px;
+  margin: 4px 0;
+}
+.mggForm h3 {
+  margin: 0;
+  font-size: 19px;
+}
+.mggForm p {
+  margin: 6px 0 18px;
+  color: #526767;
+  font-size: 14px;
+}
+.mggForm small {
+  letter-spacing: 1.6px;
+  color: #067663;
+  font-weight: 800;
+}
+.mggForm fieldset {
+  padding: 0;
+  margin: 0;
+  border: none;
+  min-width: 0;
+}
+.mggForm .gfTop,
+.mggForm .gfLine,
+.mggForm footer,
+.mggForm button {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+}
+.mggForm article,
+.mggForm fieldset > .gfTop,
+.mggForm footer {
+  background: white;
+  border: 1px solid #d9e4e3;
+  border-radius: 18px;
+  padding: 21px;
+}
+.mggForm .gfGrid {
+  display: grid;
+  grid-template-columns: 1fr 1.7fr 1.08fr;
+  gap: 14px;
+  margin: 16px 0;
+  align-items: start;
+}
+.mggForm button,
+.mggForm select {
+  font: inherit;
+  color: inherit;
+  border: 1px solid #d1e1dd;
+  border-radius: 11px;
+  padding: 11px;
+  cursor: pointer;
+  background: white;
+}
+.mggForm article button {
+  width: 100%;
+  margin: 8px 0;
+  font-weight: 600;
+}
+.mggForm b {
+  font-size: 12px;
+  color: #476864;
+}
+.mggForm button[aria-pressed="true"] {
+  background: #dcf7ee;
+  border-color: #0c8976;
+  color: #006358;
+}
+.mggForm input[role="switch"] {
+  appearance: none;
+  width: 48px;
+  height: 28px;
+  flex: none;
+  border-radius: 30px;
+  background: #8ba09c;
+  padding: 4px;
+  cursor: pointer;
+}
+.mggForm input:checked[role="switch"],
+.mggForm #save {
+  background: #006d5c;
+  color: white;
+}
+.mggForm input[role="switch"]:before {
+  content: "";
+  display: block;
+  width: 20px;
+  height: 20px;
+  background: white;
+  border-radius: 50%;
+}
+.mggForm input[role="switch"]:checked:before {
+  transform: translateX(20px);
+}
+.mggForm .gfLine {
+  border-top: 1px solid #e7efed;
+  padding: 11px 0;
+}
+.mggForm .gfPreview {
+  background: #eefaf6;
+}
+.mggForm .gfPreview div {
+  background: white;
+  border: 1px solid #cfe3dc;
+  border-radius: 10px;
+  margin: 10px 0;
+  padding: 13px;
+}
+.mggForm em {
+  color: #bd392c;
+}
+.mggForm footer {
+  flex-wrap: wrap;
+}
+.mggForm footer span {
+  margin-right: auto;
+}
+.mggForm :disabled {
+  opacity: 0.55;
+  cursor: default;
+}
+@media (max-width: 1050px) {
+  .mggForm .gfGrid {
+    grid-template-columns: 1fr;
+  }
+  .mggForm article {
+    padding: 15px;
+  }
+}
+
+.mggForm fieldset>.gfTop:has(input:not(:checked)){background:#fff5de;border-color:#edcf92}
+.mggForm button[aria-pressed=true] b{color:#005548}
+.mggForm select{min-width:116px}
+.mggForm #save:disabled{cursor:default}
+.mggForm :focus-visible{outline:3px solid #219d8d;outline-offset:3px}
