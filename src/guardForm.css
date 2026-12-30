@@ -385,3 +385,60 @@
 .vfSetup .vfLine p {
   margin-top: 4px;
 }
+
+/* Keep the result in view until the next edit or acknowledgement. */
+.vfSetup .vfActions [hidden] { display: none; }
+.vfSetup .vfActions:is(.vfSaved,.vfFailed) {
+  --accent:#00664d;
+  background:#e5f8f0;
+  border:1px solid #9bd8bd;
+  border-inline-start:5px solid var(--accent);
+  padding:18px 22px;
+  scroll-margin-block:16px;
+  gap:16px;
+}
+.vfSetup .vfActions.vfFailed {
+  --accent:#a43220;
+  background:#fff3ed;
+  border-color:#efc2af;
+  border-inline-start-color:var(--accent);
+}
+.vfSetup .vfActions .vfResult:has(.vfBadge) {
+  display:flex;
+  align-items:center;
+  gap:15px;
+  min-width:0;
+  margin:0 auto 0 0;
+  padding:0;
+  color:var(--accent);
+  background:transparent;
+  border:0;
+  overflow-wrap:anywhere;
+  outline-offset:5px;
+}
+.vfSetup .vfBadge {
+  display:grid;
+  place-items:center;
+  flex:none;
+  width:44px;
+  height:44px;
+  background:var(--accent);
+  color:white;
+  font-size:24px;
+  font-weight:800;
+  border-radius:50%;
+}
+.vfSetup .vfBadge svg { color:white;width:26px;height:26px;stroke-width:2.7; }
+.vfSetup .vfResult strong {display:block;font-size:19px;line-height:1.35;letter-spacing:-.35px;font-weight:800;}
+.vfSetup #vfNext {font-size:15px;line-height:1.5;margin:4px 0 0;color:#24423d;}
+.vfSetup .vfActions button {flex:none;}
+.vfSetup .vfSaved #save {min-width:100px;font-size:15px;min-height:44px;}
+@container (max-width:760px) {
+  .vfSetup .vfActions:is(.vfSaved,.vfFailed) {display:grid; grid-template-columns:1fr 1fr;padding:16px;gap:14px 8px;}
+  .vfSetup .vfActions .vfResult:has(.vfBadge) {grid-column:1/-1;align-items:flex-start;gap:10px;}
+  .vfSetup .vfBadge {width:32px;height:32px;font-size:20px;}
+  .vfSetup .vfBadge svg {width:21px;height:21px;}
+  .vfSetup .vfResult strong {font-size:17px;}
+  .vfSetup #vfNext {font-size:14px;}
+  .vfSetup .vfSaved #save {grid-column:1/-1;}
+}

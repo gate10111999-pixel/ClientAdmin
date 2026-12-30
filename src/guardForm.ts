@@ -58,6 +58,8 @@ export function mountSetup(
       f = row.fields;
     const move = row.movement ?? defaultMovement;
     const dirty = JSON.stringify(initial) !== JSON.stringify(draft);
+    const saved = !dirty && !!message;
+    const failed = dirty && !!message;
     const selected = keys.filter((k) => f[k] !== "hidden");
     const all = Object.keys(types) as Kind[];
     const required = selected.filter((k) => f[k] === "required").length + 1;
@@ -86,7 +88,7 @@ export function mountSetup(
     const modes: Mode[] = ["hidden", "optional", "required"];
     host.innerHTML = `<div class="vfSetup">
       <div class="vfTitle"><div><h1>Guard setup</h1><p>Set duty requirements and choose how guards record visitors.</p></div>
-      <button id="preview" type="button">${icon("eye")} Guard app preview</button></div>
+      <button id="preview" type="button" ${busy ? "disabled" : ""}>${icon("eye")} Guard app preview</button></div>
       <fieldset ${busy ? "disabled" : ""}>
       <label class="vfBox vfDuty">${icon("shield")}<div><strong>Require guard check-in</strong>
       <p>${checkIn ? "Guards must check in for an active shift before recording visitors." : "Guards can record visitors at assigned gates without a shift or check-in."}</p></div>
@@ -127,9 +129,15 @@ export function mountSetup(
           : `<p class="vfDisabled">Guards won’t see this type in New entry. Turn it on to edit its saved settings.</p>`
       }
       </div>
-      <div class="vfActions"><div role="status"></div>
-      <button type="button" id="reset" ${dirty ? "" : "disabled"}>Discard edits</button>
-      <button type="button" id="save" ${dirty ? "" : "disabled"}>${icon("check")}${busy ? "Saving…" : "Save settings"}</button></div>
+      <div class="vfActions ${saved ? "vfSaved" : failed ? "vfFailed" : ""}">
+        <div class="vfResult" role="${failed ? "alert" : "status"}" aria-atomic="true">
+          ${message ? `<div class="vfBadge" aria-hidden="true">${saved ? icon("check") : "!"}</div>
+          <div><strong>${saved ? "Guard settings saved" : "Couldn’t save guard settings"}</strong>
+          <p id="vfNext"></p></div>` : busy ? "Saving guard settings…" : dirty ? "Unsaved changes" : "Saved settings apply when guards refresh."}
+        </div>
+        <button type="button" id="reset" ${saved ? "hidden" : ""} ${dirty ? "" : "disabled"}>Discard edits</button>
+        <button type="button" id="save" ${dirty || saved ? "" : "disabled"}>${saved ? "Got it" : busy ? "Saving…" : failed ? "Try again" : icon("check")+"Save settings"}</button>
+      </div>
       </fieldset>
       <dialog aria-labelledby="vfPreviewName"><h3 id="vfPreviewName">${icon(current)}${types[current]} entry</h3>
       ${
@@ -141,9 +149,7 @@ export function mountSetup(
       }
       <button id="closePreview" type="button">Close preview</button></dialog>
       </div>`;
-    host.querySelector("[role=status]")!.textContent =
-      message ||
-      (dirty ? "Unsaved changes" : "Saved settings apply when guards refresh.");
+    if (message) host.querySelector("#vfNext")!.textContent = message;
     const el = (id: string) => host.querySelector<HTMLElement>("#" + id)!;
     const preview = host.querySelector("dialog")!;
     el("preview").onclick = () => preview.showModal();
@@ -206,6 +212,12 @@ export function mountSetup(
     };
     el("save").onclick = async () => {
       if (busy) return;
+      if (saved) {
+        message = "";
+        render();
+        return;
+      }
+      if (!dirty) return;
       if (
         initial.settings.checkIn &&
         !draft.settings.checkIn &&
@@ -214,17 +226,25 @@ export function mountSetup(
         )
       )
         return;
+      message = "";
       busy = true;
       render();
       try {
         initial = await save(structuredClone(draft));
         draft = structuredClone(initial);
-        message = "Settings saved · Refresh the guard dashboard";
+        message = "Ask guards to refresh the dashboard in the Guard app to load the new settings.";
       } catch (e) {
-        message = e instanceof Error ? e.message : "Could not save draft";
+        message = e instanceof Error && e.message ? e.message : "Your edits are still here. Check your connection and try again.";
       } finally {
         busy = false;
+        const reveal = host.isConnected && !host.querySelector("dialog[open]");
         render();
+        if (reveal) {
+          const result = host.querySelector<HTMLElement>(".vfResult")!;
+          result.tabIndex = -1;
+          result.focus({ preventScroll: true });
+          host.querySelector(".vfActions")!.scrollIntoView({ block: "nearest" });
+        }
       }
     };
     if (focus) el(focus)?.focus({ preventScroll: true });
