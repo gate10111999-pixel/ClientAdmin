@@ -22,6 +22,7 @@ type Row = {
   correction: { actor: number; reason: string } | null;
 };
 type Data = {
+  site: number;
   guards: number;
   rows: Row[];
   from: string;
@@ -124,6 +125,9 @@ export default function Attendance() {
     [gate, G] = useState(""),
     [row, R] = useState<Row>(),
     [msg, M] = useState("");
+  const [mode, setMode] = useState("verified");
+  const [notice, setNotice] = useState("");
+  const [site, setSite] = useState<number>();
   const modal = useRef<HTMLDialogElement>(null);
   useEffect(() => {
     let ok = true;
@@ -179,6 +183,9 @@ export default function Attendance() {
   );
   function show(r?: Row) {
     R(r);
+    setSite(data?.site);
+    setMode("verified");
+    setNotice("");
     M("");
     modal.current?.showModal();
   }
@@ -190,13 +197,27 @@ export default function Attendance() {
     f.forEach((v, k) => (body[k] = String(v).trim()));
     if (row) {
       body.shift_id = String(row.id);
-      body.out = String(Math.floor(new Date(body.out).getTime() / 1000));
+      if (!site || !row.in || row.out != null) return M("Refresh this report before closing duty.");
+      if (!body.reason) return M("Enter a reason.");
+      body.site = String(site);
+      body.checked_in = String(row.in);
+      body.guard = String(row.guardId);
+      body.mode = mode;
+      if (mode === "verified") {
+        const end = Math.floor(new Date(body.out).getTime() / 1000);
+        if (!Number.isFinite(end) || end <= row.in || end > row.in + 129600 || end > Date.now()/1000)
+          return M("Choose a past time within 36 hours after check-in.");
+        body.out = String(end);
+      }
+      const when = mode === "now" ? "now" : stamp(Number(body.out),row.zone)+" ("+row.zone+")";
+      if (!window.confirm("Close duty for "+row.guard+" at "+(row.gate||"the gate")+" "+when+"? This ends the current duty and records your reason.")) return;
     } else body.revision = String(p.revision);
     B(true);
     M("");
     try {
       const result = await request(path + (row ? "/close" : "/settings"), body);
       if (!result?.success) throw Error("Save not confirmed.");
+      if (row) setNotice("Duty closed for "+row.guard+" · shift #"+row.id);
       modal.current?.close();
       S((s) => s + 1);
     } catch (e) {
@@ -269,6 +290,7 @@ export default function Attendance() {
           </form>
         )}
       </div>
+      {notice && <p role="status">{notice}</p>}
       {error && <p role="alert">{error}</p>}
       {loading ? (
         <p>Loading attendance…</p>
@@ -405,7 +427,10 @@ export default function Attendance() {
                           </td>
                           <td>
                             {r.in && (
-                              <button onClick={() => show(r)}>Details</button>
+                              <button type="button" onClick={() => show(r)}
+                                  style={r.out == null ? {background:"#006858",color:"white",padding:"9px 14px",borderRadius:10,whiteSpace:"nowrap"} : undefined}>
+                                  {r.out == null ? "Close duty" : "Details"}
+                                </button>
                             )}
                           </td>
                         </tr>
@@ -459,19 +484,28 @@ export default function Attendance() {
                 Admin #{row.correction.actor} · {row.correction.reason}
               </p>
             )}
-            {row.status === "Missed checkout" && (
+            {row.in != null && row.out == null && (
               <form key={row.id} onSubmit={save}>
-                <label>
-                  Verified checkout · your browser time (
-                  {Intl.DateTimeFormat().resolvedOptions().timeZone})
-                  <input required type="datetime-local" name="out" />
+                <strong>Close duty · Shift #{row.id}</strong>
+                <p>Checked in {stamp(row.in,row.zone)} ({row.zone})</p>
+                <p>Closing ends duty even before the scheduled shift ends. Verify the guard has finished.</p>
+                <label>Checkout time
+                  <select disabled={busy} value={mode} onChange={e=>setMode(e.target.value)}>
+                    <option value="verified">Enter verified time</option>
+                    {Date.now()/1000 <= row.in + 129600 && <option value="now">Close now · server time</option>}
+                  </select>
                 </label>
+                {mode === "verified" && <label>
+                  Verified checkout · browser time ({Intl.DateTimeFormat().resolvedOptions().timeZone})
+                  <input required type="datetime-local" name="out" step="1" disabled={busy}/>
+                  <small>Within 36 hours of check-in. Use the actual time the guard finished.</small>
+                </label>}
                 <label>
                   Reason
                   <input required name="reason" maxLength={200} />
                 </label>
                 <button className="primary" disabled={busy}>
-                  Record checkout
+                  {busy ? "Closing…" : "Confirm checkout"}
                 </button>
               </form>
             )}
