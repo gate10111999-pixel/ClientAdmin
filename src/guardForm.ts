@@ -17,12 +17,14 @@ const fields = {
 type Kind = keyof typeof types;
 type Key = keyof typeof fields;
 type Mode = "hidden" | "optional" | "required";
+type Movement = {auto:boolean;checkout:boolean;notify:boolean;minutes:number;admin:boolean};
+const defaultMovement:Movement={auto:false,checkout:true,notify:true,minutes:0,admin:false};
 type Draft = {
   site: number;
   revision: number;
   settings: {
     checkIn: boolean;
-    types: Record<Kind, { enabled: boolean; fields: Record<Key, Mode> }>;
+    types: Record<Kind, { enabled: boolean; movement?:Movement; fields: Record<Key, Mode> }>;
   };
 };
 export function mountSetup(
@@ -39,6 +41,7 @@ export function mountSetup(
     const { checkIn, types: rows } = draft.settings;
     const row = rows[current],
       f = row.fields;
+    const move=row.movement??defaultMovement;
     const dirty = JSON.stringify(initial) !== JSON.stringify(draft);
     const selected = keys.filter((k) => f[k] !== "hidden");
     host.innerHTML = `<section class="mggForm">
@@ -52,7 +55,16 @@ export function mountSetup(
    row.enabled
      ? `<p>Hidden fields are skipped. Required fields must be completed.</p>
  ${keys.map((k) => `<label class="gfLine">${fields[k]}<select id="f-${k}" ${k === "plate" && f.vehicle === "hidden" ? "disabled" : ""}>${["hidden", "optional", "required"].map((m) => `<option value="${m}" ${f[k] === m ? "selected" : ""}>${m[0].toUpperCase() + m.slice(1)}</option>`).join("")}</select></label>`).join("")}
- <p>Vehicle number depends on vehicle type. A required number makes both required. Flat and host routing stay enabled.</p>`
+ <p>Vehicle number depends on vehicle type. A required number makes both required. Flat and host routing stay enabled.</p>
+ <h3>Entry and exit</h3>
+ <p>Applies to new visits. Existing visits keep their original settings. Switching off admin check-out also revokes it for open visits.</p>
+ <label class="gfLine">Entry confirmation<select id="entry"><option value="manual">Guard confirms</option><option value="auto" ${move.auto?'selected':''}>Automatic</option></select></label>
+ <p>${move.auto?'The first approval counts as entry, even if the visitor stays outside.':'Confirm physical entry at the original gate before the request deadline.'}</p>
+ <label class="gfLine">Track check-out<input id="checkout" type="checkbox" role="switch" ${move.checkout?'checked':''}></label>
+ ${move.checkout?`<label class="gfLine">Notify residents on exit<input type="checkbox" role="switch" id="notify" ${move.notify?'checked':''}></label>
+ <label class="gfLine">Allow admin check-out<input type="checkbox" role="switch" id="admin" ${move.admin?'checked':''}></label>
+ <label class="gfLine">Overstay after<select id="minutes">${[0,15,30,60,120,240,480,720,1440].map(n=>`<option value="${n}" ${n===move.minutes?'selected':''}>${n?n+' min':'Off'}</option>`).join('')}</select></label>
+ <p>Overstays are highlighted in the guard list and visitor register.</p>`:'<p>Entry time only. Visitors will not appear in the Inside list.</p>'}`
      : "<p>This type will be hidden. Your field choices are retained.</p>"
  }
  </article><article class="gfPreview"><small>GUARD APP PREVIEW</small><h3>${types[current]}</h3>
@@ -64,6 +76,13 @@ export function mountSetup(
     function changed(id: string) {
       message = "";
       render(id);
+    }
+    if(row.enabled){
+      for(const k of ['checkout','notify','admin'] as const){
+        if(el(k))el(k).onchange=()=>{row.movement={...move,[k]:!move[k]};changed(k)};
+      }
+      el('entry').onchange=e=>{row.movement={...move,auto:(e.target as HTMLSelectElement).value==='auto'};changed('entry')};
+      if(move.checkout)el('minutes').onchange=e=>{row.movement={...move,minutes:Number((e.target as HTMLSelectElement).value)};changed('minutes')};
     }
     el("duty").onchange = () => {
       draft.settings.checkIn = !checkIn;

@@ -32,6 +32,7 @@ type Flat = {
   decision: number | null;
 };
 type Visit = {
+  reason?:string|null;allowExit?:boolean;alertAt?:number|null;entryBy?:string|null;exitBy?:string|null;
   id: string;
   source: string;
   photo: string | null;
@@ -56,6 +57,7 @@ type Visit = {
   exitGate: string | null;
 };
 type Data = {
+  site:number;
   zone: string;
   from: string;
   to: string;
@@ -68,6 +70,7 @@ type Data = {
 const labels: Record<string, string> = {
   pending: "Pending",
   approved: "Approved",
+  entered:"Entry recorded",
   inside: "Inside",
   exited: "Checked out",
   rejected: "Rejected",
@@ -213,13 +216,26 @@ function save(rows: Visit[], data: Data) {
 }
 function Detail({
   row: r,
+  refresh,
   data,
   close,
 }: {
+  refresh:()=>void;
   row: Visit;
   data: Data;
   close: () => void;
 }) {
+  const [reason,setReason]=useState('');
+  const [saving,setSaving]=useState(false);
+  const [problem,setProblem]=useState('');
+  async function checkout(){
+    if(!reason.trim()||saving||!window.confirm('Record check-out now for '+r.name+' ('+r.id+')?'))return;
+    setSaving(true);
+    try{
+      await request(path+'/'+r.id.slice(1)+'/checkout',{site:String(data.site),reason:reason.trim()});
+      close();refresh();
+    }catch(e){setProblem((e as Error).message);setSaving(false)}
+  }
   const ref = useRef<HTMLDialogElement>(null);
   useEffect(() => {
     ref.current?.showModal();
@@ -234,6 +250,7 @@ function Detail({
     ["Shift ID", r.shift],
     ["Entry gate", r.gate],
     ["Exit gate", r.exitGate],
+    ["Entry by",r.entryBy],["Exit by",r.exitBy],["Exit note",r.reason],
     ["Entry time", date(r.entered)],
     ["Exit time", date(r.exited)],
     ["Time spent", duration(r, data.now)],
@@ -264,6 +281,13 @@ function Detail({
           {states(r).map(chip)}
         </div>
       </div>
+      {r.allowExit && <section>
+        <label>Verified departure · reason
+          <input style={{width:"100%",padding:12}} value={reason} maxLength={200} disabled={saving} onChange={e=>setReason(e.target.value)} placeholder="Why are you closing this visit?"/>
+        </label>
+        <button disabled={saving||!reason.trim()} onClick={checkout}>Check out now</button>
+        {problem && <p role="alert">{problem}</p>}
+      </section>}
       <h3>{r.flats.length ? "Flat approvals" : "Visit details"}</h3>
       {r.flats.map((f) => (
         <div key={f.id} className="vr-dest">
@@ -630,7 +654,9 @@ export default function VisitorRegister({ manual }: { manual: () => void }) {
                             : r.detail || "—"}
                         </td>
                         <td>{cap(r.type)}</td>
-                        <td>{states(r).map(chip)}</td>
+                        <td>{states(r).map(chip)}
+                          {r.alertAt && r.alertAt<=data.now?<strong style={{display:"block",color:"#ad430a"}}>Overstay</strong>:null}
+                          {r.entered?<small style={{display:"block"}}>{duration(r,data.now)}</small>:null}</td>
                         <td>{stamp(r.time, data.zone)}</td>
                         <td>
                           {r.guard ?? "Manual"}
@@ -682,7 +708,7 @@ export default function VisitorRegister({ manual }: { manual: () => void }) {
             can appear in multiple status totals. No response means the request
             expired.
           </p>
-          {chosen && <Detail row={chosen} data={data} close={() => view("")} />}
+          {chosen && <Detail refresh={()=>void load(dates)} row={chosen} data={data} close={() => view("")} />}
         </>
       )}
     </div>
