@@ -23,6 +23,7 @@ import "./visitorRegister.css";
 
 const path = "/api/client/desk/visitor-register";
 type Flat = {
+  parcel?:{pieces:number|null;received:number|null;received_by:number|null;collected:number|null;collected_by:number|null}|null;
   id: string;
   blockId: string;
   block: string | null;
@@ -32,6 +33,7 @@ type Flat = {
   decision: number | null;
 };
 type Visit = {
+  company?:string|null;
   reason?:string|null;allowExit?:boolean;alertAt?:number|null;entryBy?:string|null;exitBy?:string|null;
   id: string;
   source: string;
@@ -68,6 +70,7 @@ type Data = {
   rows: Visit[];
 };
 const labels: Record<string, string> = {
+  gate_drop:"Awaiting parcel", pickup:"At gate", collected:"Collected", drop_expired:"Drop expired",
   pending: "Pending",
   approved: "Approved",
   entered:"Entry recorded",
@@ -242,6 +245,7 @@ function Detail({
   }, []);
   const date = (v: number | null) => stamp(v, data.zone);
   const facts = [
+    ["Delivery company",r.company],
     ["Mobile", r.phone],
     ["People", r.people],
     ["Vehicle", r.vehicle ? cap(r.vehicle) : null],
@@ -293,6 +297,8 @@ function Detail({
         <div key={f.id} className="vr-dest">
           <div>
             {flat(f)}
+            {f.parcel?.received && <small>{f.parcel.pieces} parcel(s) · Received {date(f.parcel.received)} · Guard #{f.parcel.received_by}</small>}
+            {f.parcel?.collected && <small>Collected {date(f.parcel.collected)} · Guard #{f.parcel.collected_by}</small>}
             {f.decision && <small>Decision · {date(f.decision)}</small>}
           </div>
           {chip(f.status)}
@@ -372,7 +378,7 @@ export default function VisitorRegister({ manual }: { manual: () => void }) {
                 ? {
                     ...r,
                     flats: r.flats.map((f) =>
-                      f.status === "pending" ? { ...f, status: "expired" } : f,
+                      f.status === "pending" ? { ...f, status: "expired" } : f.status === "gate_drop" ? {...f,status:"drop_expired"} : f,
                     ),
                   }
                 : r,
@@ -433,7 +439,7 @@ export default function VisitorRegister({ manual }: { manual: () => void }) {
       (!(f.block || f.unit) || r.flats.some(relevant)) &&
       (!query ||
         [
-          r.name,
+          r.name, r.company,
           r.id,
           r.phone,
           r.plate,
@@ -563,7 +569,7 @@ export default function VisitorRegister({ manual }: { manual: () => void }) {
               {options(
                 "status",
                 "All statuses",
-                stats.map(([id, name]) => [id, name]),
+                [...stats.map(([id, name]):[string,string] => [id, name]),...["gate_drop","pickup","collected","drop_expired"].map((id):[string,string]=>[id,labels[id]])],
               )}
               <button aria-expanded={advanced} onClick={() => show(!advanced)}>
                 <SlidersHorizontal />
@@ -632,7 +638,7 @@ export default function VisitorRegister({ manual }: { manual: () => void }) {
                           <div className="vr-who">
                             {photo(r)}
                             <div>
-                              <strong>{r.name}</strong>
+                              <strong>{r.name}</strong>{r.company && <small>{r.company}</small>}
                               <span>
                                 {r.phone
                                   ? "•••• " + r.phone.slice(-4)

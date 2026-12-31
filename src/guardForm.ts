@@ -38,7 +38,7 @@ type Draft = {
     checkIn: boolean;
     types: Record<
       Kind,
-      { enabled: boolean; movement?: Movement; fields: Record<Key, Mode> }
+      { enabled: boolean; parcel?: string; movement?: Movement; fields: Record<Key, Mode> }
     >;
   };
 };
@@ -114,6 +114,8 @@ export function mountSetup(
       <p class="vfHint">Flat and host are always required. ${f.vehicle === "hidden" ? "Show vehicle type to enable vehicle number." : "Requiring a vehicle number also requires the vehicle type."}</p></div>
       <div class="vfColumn"><h3>${icon("flow")}Entry and exit</h3>
       <p>Settings apply to new visits. Disabling admin check-out also affects open visits.</p>
+      ${current==="delivery"?`<label class="vfLine"><div><strong>Leave at gate</strong><p>Allow parcel storage without courier entry. Choose a parcel photo rule. Collection requires the requesting resident’s code.</p></div>
+      <select id="parcel">${[["off","Disabled"],["hidden","No photo"],["optional","Optional photo"],["required","Require photo"]].map(([key,title])=>`<option value="${key}" ${(row.parcel??"off")===key?"selected":""}>${title}</option>`).join("")}</select></label>`:""}
       <label class="vfLine"><div><strong>Entry confirmation</strong><p>${move.auto ? "First approval records entry, even if the visitor stays outside." : "The guard confirms arrival at the original gate before approval expires."}</p></div>
       <select id="entry"><option value="manual">Guard confirms</option><option value="auto" ${move.auto ? "selected" : ""}>Automatic</option></select></label>
       <label class="vfLine"><div><strong>Track check-out</strong><p>${move.checkout ? "Keep visitors on the Inside list until they leave." : "Record entry only. Skip the Inside list."}</p></div>${toggle("checkout", move.checkout)}</label>
@@ -144,7 +146,8 @@ export function mountSetup(
         row.enabled
           ? `<p>Guard app preview · ${required} required · ${selected.length + 1 - required} optional</p>
       ${selected.map((k) => `<div class="vfLine">${fields[k]}<b>${f[k] === "required" ? "Required" : "Optional"}</b></div>`).join("")}
-      <div class="vfLine">Flat / host<b>Required</b></div>`
+      <div class="vfLine">Flat / host<b>Required</b></div>
+      ${current==="delivery"?'<div class="vfLine">Delivery company<b>Defaults to Other</b></div>':""}`
           : "<p>Hidden from New entry</p>"
       }
       <button id="closePreview" type="button">Close preview</button></dialog>
@@ -158,6 +161,10 @@ export function mountSetup(
       message = "";
       render(id);
     }
+    if(row.enabled&&current==="delivery")el("parcel").onchange=e=>{
+      row.parcel=(e.target as HTMLSelectElement).value;
+      changed("parcel");
+    };
     if (row.enabled) {
       for (const k of ["checkout", "notify", "admin"] as const) {
         if (el(k))
