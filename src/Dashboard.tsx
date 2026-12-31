@@ -86,12 +86,14 @@ const actions: Record<string, string> = {
   Notices: "Draft notice",
 };
 const transitions: Record<string, string> = {
+  Draft: "Published", Published: "Withdrawn",
   Active: "Disabled",
   Disabled: "Active",
   Inside: "Exited",
   Open: "Resolved",
 };
 const labels: Record<string, string> = {
+  Draft: "Publish to guards", Published: "Withdraw",
   Active: "Disable",
   Disabled: "Enable",
   Inside: "Check out",
@@ -230,6 +232,7 @@ export default function Dashboard({ admin, busy, onLogout, sample }: Props) {
         kind: "status",
         id: String(target.id),
         status: transitions[target.status],
+        ...(target.kind==="Notices"?{site:String(desk?.code)}:{}),
       });
     else if (!data.name || (kind==="Resident" && !sample ? !data.unit_id : !data.detail))
       return warn("Please complete both fields.");
@@ -464,6 +467,9 @@ export default function Dashboard({ admin, busy, onLogout, sample }: Props) {
                   ))}
                 </div>
               )}
+              {page==="Notices"&&<section style={{background:"#e5f6f0",color:"#105b50",padding:"16px 20px",borderRadius:14,display:"flex",gap:12,alignItems:"center"}}>
+                <Megaphone style={{flexShrink:0}}/><div><strong>Guard dashboard</strong><div>Save a draft, then choose Publish to guards. The five latest published notices appear on the next refresh. Withdraw a notice to remove it.</div></div>
+              </section>}
               <div className={home ? "split" : ""}>
                 <section>
                   <div className="sectiontitle">
@@ -477,7 +483,7 @@ export default function Dashboard({ admin, busy, onLogout, sample }: Props) {
                             : people
                               ? (page==="Residents"?"Resident directory":"User directory")
                               : page === "Notices"
-                                ? "Saved drafts"
+                                ? "Guard notices"
                                 : page + " register"}
                     </h2>
                     {home ? (
@@ -551,7 +557,7 @@ export default function Dashboard({ admin, busy, onLogout, sample }: Props) {
                                   {people && " · " + (loginName(desk?.code, r.username) || (r.kind === "Security guard" ? "Set login" : r.email))}
                                 </span>
                               </td>
-                              <td>{r.detail}</td>
+                              <td style={r.kind==="Notices"?{whiteSpace:"pre-wrap",overflowWrap:"anywhere"}:undefined}>{r.detail}</td>
                               <td>
                                 <em className={r.status}>{r.status}</em>
                               </td>
@@ -639,8 +645,11 @@ export default function Dashboard({ admin, busy, onLogout, sample }: Props) {
             <GuardFields clientId={desk?.code} key={target.id} username={target.username} />
           ) : target ? (
             <p>
-              Change status from {target.status} to {transitions[target.status]}
-              ?
+              {target.kind==="Notices" ? <>
+                <strong>{target.status==="Draft"?"Publish to all guards in this community?":"Remove this notice from guard dashboards?"}</strong>
+                <span style={{display:"block",padding:16,background:"#edf8f4",borderRadius:12,marginBlock:12,whiteSpace:"pre-wrap",overflowWrap:"anywhere"}}>{target.detail}</span>
+                Changes appear on the next dashboard refresh.
+              </> : <>Change status from {target.status} to {transitions[target.status]}?</>}
             </p>
           ) : (
             <>
@@ -661,13 +670,13 @@ export default function Dashboard({ admin, busy, onLogout, sample }: Props) {
               {kind==="Resident" && !sample ? <ResidentFields/> : (
               <label>
                 {fields[kind][1]}
-                <input
+                {kind==="Notices"?<textarea name="detail" required maxLength={300} rows={4} style={{font:"inherit",border:"1px solid #c3d9d1",borderRadius:12,padding:12,width:"100%"}} placeholder="Write a short update for guards"/>:<input
                   key={kind}
                   name="detail"
                   required
                   maxLength={300}
                   placeholder={fields[kind][2]}
-                />
+                />}
               </label>)}
               {kind === "Security guard" ? <GuardFields clientId={desk?.code} /> : member && (
                 <>
@@ -722,7 +731,7 @@ export default function Dashboard({ admin, busy, onLogout, sample }: Props) {
             {saving
               ? "Saving…"
               : target
-                ? "Confirm"
+                ? (target.kind==="Notices"?labels[target.status]:"Confirm")
                 : member
                   ? (kind==="Resident" ? "Create resident" : "Create account")
                   : actions[kind]}
