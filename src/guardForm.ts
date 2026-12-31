@@ -38,7 +38,7 @@ type Draft = {
     checkIn: boolean;
     types: Record<
       Kind,
-      { enabled: boolean; parcel?: string; movement?: Movement; fields: Record<Key, Mode> }
+      { enabled: boolean; cabPass?: boolean; parcel?: string; movement?: Movement; fields: Record<Key, Mode> }
     >;
   };
 };
@@ -56,13 +56,14 @@ export function mountSetup(
     const { checkIn, types: rows } = draft.settings;
     const row = rows[current],
       f = row.fields;
+    const label=(k:Key)=>current==="cab"?({name:"Driver name",photo:"Driver photo",phone:"Driver mobile"} as Partial<Record<Key,string>>)[k]??fields[k]:fields[k];
     const move = row.movement ?? defaultMovement;
     const dirty = JSON.stringify(initial) !== JSON.stringify(draft);
     const saved = !dirty && !!message;
     const failed = dirty && !!message;
     const selected = keys.filter((k) => f[k] !== "hidden");
     const all = Object.keys(types) as Kind[];
-    const required = selected.filter((k) => f[k] === "required").length + 1;
+    const required = (current==="cab"?2:0) + selected.filter((k) => f[k] === "required").length + 1;
     const toggle = (id: string, on: boolean) =>
       `<input class="vfSwitch" id="${id}" type="checkbox" role="switch" ${on ? "checked" : ""}>`;
     const paths = {
@@ -107,13 +108,14 @@ export function mountSetup(
         .map(
           (
             k,
-          ) => `<div class="vfLine"><strong id="label-${k}">${fields[k]}</strong><div class="vfModes" role="group" aria-labelledby="label-${k}">
-      ${modes.map((m) => `<button type="button" id="f-${k}-${m}" aria-pressed="${f[k] === m}" ${k === "plate" && f.vehicle === "hidden" ? "disabled" : ""}>${m[0].toUpperCase() + m.slice(1)}</button>`).join("")}</div></div>`,
+          ) => `<div class="vfLine"><strong id="label-${k}">${label(k)}</strong><div class="vfModes" role="group" aria-labelledby="label-${k}">
+      ${modes.map((m) => `<button type="button" id="f-${k}-${m}" aria-pressed="${f[k] === m}" ${(k === "plate" && f.vehicle === "hidden") || (current==="cab" && row.cabPass && (k==="plate"||k==="vehicle") && m!=="required") ? "disabled" : ""}>${m[0].toUpperCase() + m.slice(1)}</button>`).join("")}</div></div>`,
         )
         .join("")}
       <p class="vfHint">Flat and host are always required. ${f.vehicle === "hidden" ? "Show vehicle type to enable vehicle number." : "Requiring a vehicle number also requires the vehicle type."}</p></div>
       <div class="vfColumn"><h3>${icon("flow")}Entry and exit</h3>
       <p>Settings apply to new visits. Disabling admin check-out also affects open visits.</p>
+      ${current==="cab"?`<label class="vfLine"><div><strong>Cab pre-approval</strong><p>Residents can issue a single-use QR or PIN for a pickup or drop. Guards must match the vehicle number. Turning this on makes vehicle type and number required.</p></div>${toggle("cabPass",!!row.cabPass)}</label>`:""}
       ${current==="delivery"?`<label class="vfLine"><div><strong>Leave at gate</strong><p>Allow parcel storage without courier entry. Choose a parcel photo rule. Collection requires the requesting resident’s code.</p></div>
       <select id="parcel">${[["off","Disabled"],["hidden","No photo"],["optional","Optional photo"],["required","Require photo"]].map(([key,title])=>`<option value="${key}" ${(row.parcel??"off")===key?"selected":""}>${title}</option>`).join("")}</select></label>`:""}
       <label class="vfLine"><div><strong>Entry confirmation</strong><p>${move.auto ? "First approval records entry, even if the visitor stays outside." : "The guard confirms arrival at the original gate before approval expires."}</p></div>
@@ -144,9 +146,10 @@ export function mountSetup(
       <dialog aria-labelledby="vfPreviewName"><h3 id="vfPreviewName">${icon(current)}${types[current]} entry</h3>
       ${
         row.enabled
-          ? `<p>Guard app preview · ${required} required · ${selected.length + 1 - required} optional</p>
-      ${selected.map((k) => `<div class="vfLine">${fields[k]}<b>${f[k] === "required" ? "Required" : "Optional"}</b></div>`).join("")}
+          ? `<p>Guard app preview · ${required} required · ${selected.filter(k=>f[k]==="optional").length} optional</p>
+      ${selected.map((k) => `<div class="vfLine">${label(k)}<b>${f[k] === "required" ? "Required" : "Optional"}</b></div>`).join("")}
       <div class="vfLine">Flat / host<b>Required</b></div>
+      ${current==="cab"?'<div class="vfLine">Cab company &amp; trip<b>Required</b></div>':""}
       ${current==="delivery"?'<div class="vfLine">Delivery company<b>Defaults to Other</b></div>':""}`
           : "<p>Hidden from New entry</p>"
       }
@@ -161,6 +164,11 @@ export function mountSetup(
       message = "";
       render(id);
     }
+    if(row.enabled&&current==="cab")el("cabPass").onchange=()=>{
+      row.cabPass=!row.cabPass;
+      if(row.cabPass){f.plate="required";f.vehicle="required";}
+      changed("cabPass");
+    };
     if(row.enabled&&current==="delivery")el("parcel").onchange=e=>{
       row.parcel=(e.target as HTMLSelectElement).value;
       changed("parcel");

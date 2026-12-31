@@ -33,6 +33,7 @@ type Flat = {
   decision: number | null;
 };
 type Visit = {
+  trip?:string|null;
   company?:string|null;
   reason?:string|null;allowExit?:boolean;alertAt?:number|null;entryBy?:string|null;exitBy?:string|null;
   id: string;
@@ -168,6 +169,8 @@ function save(rows: Visit[], data: Data) {
       "Phone",
       "People",
       "Type",
+      "Company",
+      "Trip",
       "Flat / purpose",
       "Status",
       "Decision time",
@@ -193,6 +196,8 @@ function save(rows: Visit[], data: Data) {
       r.phone ?? "",
       String(r.people ?? ""),
       cap(r.type),
+      r.company??"",
+      r.trip?cap(r.trip):"",
       r.flats.map(flat).join(" | ") || r.detail || "",
       r.flats.map((f) => labels[f.status] ?? f.status).join(" | ") ||
         labels[r.status || "unknown"] ||
@@ -245,7 +250,8 @@ function Detail({
   }, []);
   const date = (v: number | null) => stamp(v, data.zone);
   const facts = [
-    ["Delivery company",r.company],
+    ["Company",r.company],
+    ["Trip",r.trip?cap(r.trip):null],
     ["Mobile", r.phone],
     ["People", r.people],
     ["Vehicle", r.vehicle ? cap(r.vehicle) : null],
@@ -439,7 +445,7 @@ export default function VisitorRegister({ manual }: { manual: () => void }) {
       (!(f.block || f.unit) || r.flats.some(relevant)) &&
       (!query ||
         [
-          r.name, r.company,
+          r.name, r.company, r.trip,
           r.id,
           r.phone,
           r.plate,
@@ -638,7 +644,7 @@ export default function VisitorRegister({ manual }: { manual: () => void }) {
                           <div className="vr-who">
                             {photo(r)}
                             <div>
-                              <strong>{r.name}</strong>{r.company && <small>{r.company}</small>}
+                              <strong>{r.name}</strong>{r.company && <small>{r.company}{r.trip?" · "+cap(r.trip):""}</small>}
                               <span>
                                 {r.phone
                                   ? "•••• " + r.phone.slice(-4)
