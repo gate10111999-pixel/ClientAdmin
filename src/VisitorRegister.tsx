@@ -21,6 +21,49 @@ import { request } from "./auth/api";
 import { workbook } from "./visitorExcel";
 import "./visitorRegister.css";
 
+type Job={id:number;name:string;work:string;gate:number;guard:number};
+function ServiceInbox({site,refresh}:{site:number;refresh:()=>void}){
+  const [jobs,setJobs]=useState<Job[]>([]),[message,note]=useState(""),[saving,lock]=useState(false);
+  const url="/api/client/desk/service-visits";
+  const seq=useRef(0);
+  useEffect(()=>{
+    let active=true;
+    async function read(){
+      if(document.hidden||saving)return;
+      const n=++seq.current;
+      try{
+        const {data}=await request(url);
+        if(active&&n===seq.current){
+          if(data.site!==site)throw Error("Community changed. Reload the page.");
+          setJobs(data.items);
+          note("");
+        }
+      }catch(e){if(active&&n===seq.current){setJobs([]);note((e as Error).message)}}
+    }
+    void read();
+    const timer=setInterval(read,15000);
+    return ()=>{active=false;clearInterval(timer)};
+  },[site,saving]);
+  async function decide(j:Job,status:string){
+    if(saving||!confirm((status==="approved"?"Approve":"Reject")+" common-area visit #"+j.id+" for "+j.name+"?"))return;
+    lock(true);seq.current++;
+    try{
+      await request(url+"/"+j.id,{site:String(site),status});
+      setJobs(list=>list.filter(x=>x.id!==j.id));refresh();
+    }catch(e){window.alert((e as Error).message)}
+    finally{lock(false)}
+  }
+  if(!message&&!jobs.length)return null;
+  return <section style={{padding:20,borderRadius:16,background:"#eefaf6",border:"1px solid #a7d9ca",marginBlock:16}}>
+    <strong>Common area approvals · {jobs.length}</strong>
+    {message&&<p role="alert">{message}</p>}
+    {jobs.map(j=><div className="vr-flex" key={j.id} style={{paddingBlock:14,gap:12,flexWrap:"wrap"}}>
+      <div style={{flex:"1 1 240px",overflowWrap:"anywhere"}}><strong>{j.name} · #{j.id}</strong><p>{j.work}</p><small>Gate #{j.gate} · Guard #{j.guard} · No flat access</small></div>
+      <button disabled={saving} onClick={()=>void decide(j,"rejected")}>Reject</button>
+      <button disabled={saving} className="primary" onClick={()=>void decide(j,"approved")}>Approve</button>
+    </div>)}
+  </section>
+}
 const path = "/api/client/desk/visitor-register";
 type Flat = {
   parcel?:{pieces:number|null;received:number|null;received_by:number|null;collected:number|null;collected_by:number|null}|null;
@@ -198,7 +241,7 @@ function save(rows: Visit[], data: Data) {
       cap(r.type),
       r.company??"",
       r.trip?cap(r.trip):"",
-      r.flats.map(flat).join(" | ") || r.detail || "",
+      [r.flats.map(flat).join(" | "),r.detail].filter(Boolean).join(" · "),
       r.flats.map((f) => labels[f.status] ?? f.status).join(" | ") ||
         labels[r.status || "unknown"] ||
         "",
@@ -383,6 +426,7 @@ export default function VisitorRegister({ manual }: { manual: () => void }) {
               r.expires && r.expires <= now
                 ? {
                     ...r,
+                    status:r.type==="service"&&!r.flats.length&&["pending","approved"].includes(r.status??"")?"expired":r.status,
                     flats: r.flats.map((f) =>
                       f.status === "pending" ? { ...f, status: "expired" } : f.status === "gate_drop" ? {...f,status:"drop_expired"} : f,
                     ),
@@ -502,6 +546,7 @@ export default function VisitorRegister({ manual }: { manual: () => void }) {
           Export Excel
         </button>
       </div>
+      {data&&<ServiceInbox key={data.site} site={data.site} refresh={()=>void load({from:data.from,to:data.to})}/>}
       <form
         className="vr-flex vr-range"
         onSubmit={(e) => {
@@ -644,7 +689,7 @@ export default function VisitorRegister({ manual }: { manual: () => void }) {
                           <div className="vr-who">
                             {photo(r)}
                             <div>
-                              <strong>{r.name}</strong>{r.company && <small>{r.company}{r.trip?" · "+cap(r.trip):""}</small>}
+                              <strong>{r.name}</strong>{r.type==="service"&&r.detail?<small>{r.detail}</small>:r.company && <small>{r.company}{r.trip?" · "+cap(r.trip):""}</small>}
                               <span>
                                 {r.phone
                                   ? "•••• " + r.phone.slice(-4)

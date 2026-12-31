@@ -1,3 +1,4 @@
+const trades=['Electrician','Plumber','Carpenter','AC technician','Internet technician','Lift maintenance','Generator repair','Water tank cleaning','Other'];
 const types = {
   guest: "Guest",
   delivery: "Delivery",
@@ -32,13 +33,14 @@ const defaultMovement: Movement = {
   admin: false,
 };
 type Draft = {
+  guards?:{id:number;name:string}[];
   site: number;
   revision: number;
   settings: {
     checkIn: boolean;
     types: Record<
       Kind,
-      { enabled: boolean; cabPass?: boolean; parcel?: string; movement?: Movement; fields: Record<Key, Mode> }
+      { enabled: boolean; trades?:string[]; servicePass?:boolean; commonArea?:boolean; supervisor?:number; cabPass?: boolean; parcel?: string; movement?: Movement; fields: Record<Key, Mode> }
     >;
   };
 };
@@ -63,7 +65,7 @@ export function mountSetup(
     const failed = dirty && !!message;
     const selected = keys.filter((k) => f[k] !== "hidden");
     const all = Object.keys(types) as Kind[];
-    const required = (current==="cab"?2:0) + selected.filter((k) => f[k] === "required").length + 1;
+    const required = (current==="cab"||current==="service"?2:0) + selected.filter((k) => f[k] === "required").length + 1;
     const toggle = (id: string, on: boolean) =>
       `<input class="vfSwitch" id="${id}" type="checkbox" role="switch" ${on ? "checked" : ""}>`;
     const paths = {
@@ -109,12 +111,18 @@ export function mountSetup(
           (
             k,
           ) => `<div class="vfLine"><strong id="label-${k}">${label(k)}</strong><div class="vfModes" role="group" aria-labelledby="label-${k}">
-      ${modes.map((m) => `<button type="button" id="f-${k}-${m}" aria-pressed="${f[k] === m}" ${(k === "plate" && f.vehicle === "hidden") || (current==="cab" && row.cabPass && (k==="plate"||k==="vehicle") && m!=="required") ? "disabled" : ""}>${m[0].toUpperCase() + m.slice(1)}</button>`).join("")}</div></div>`,
+      ${modes.map((m) => `<button type="button" id="f-${k}-${m}" aria-pressed="${f[k] === m}" ${(k === "plate" && f.vehicle === "hidden") || (current==="service" && row.servicePass && (k==="name"||k==="phone") && m!=="required") || (current==="cab" && row.cabPass && (k==="plate"||k==="vehicle") && m!=="required") ? "disabled" : ""}>${m[0].toUpperCase() + m.slice(1)}</button>`).join("")}</div></div>`,
         )
         .join("")}
-      <p class="vfHint">Flat and host are always required. ${f.vehicle === "hidden" ? "Show vehicle type to enable vehicle number." : "Requiring a vehicle number also requires the vehicle type."}</p></div>
+      <p class="vfHint">${current==="service"?"Personal visits need a flat and host. Common-area visits go to the admin or assigned supervisor.":"Flat and host are always required."} ${f.vehicle === "hidden" ? "Show vehicle type to enable vehicle number." : "Requiring a vehicle number also requires the vehicle type."}</p></div>
       <div class="vfColumn"><h3>${icon("flow")}Entry and exit</h3>
       <p>Settings apply to new visits. Disabling admin check-out also affects open visits.</p>
+      ${current==="service"?`
+      <section style="padding-block:14px"><strong>Allowed services</strong><p>Choose at least one. This list applies to guard entries and resident passes.</p>
+      <div style="display:flex;flex-wrap:wrap;gap:8px">${trades.map((name,i)=>`<button type="button" style="padding:8px 12px;border-radius:10px;background:${(row.trades??trades).includes(name)?"#dcf6ee":"#f5f6f7"};color:#10453d;border:1px solid #cbded9" id="trade-${i}" aria-pressed="${(row.trades??trades).includes(name)}">${(row.trades??trades).includes(name)?"✓ ":""}${name}</button>`).join("")}</div></section>
+      <label class="vfLine"><div><strong>Personal service passes</strong><p>Residents can issue a single-use QR or PIN. Provider name and mobile become required.</p></div>${toggle("servicePass",!!row.servicePass)}</label>
+      <label class="vfLine"><div><strong>Apartment maintenance</strong><p>Allow work in shared areas. These requests appear under Visitors and never go to residents.</p></div>${toggle("commonArea",!!row.commonArea)}</label>
+      ${row.commonArea?`<label class="vfLine"><div><strong>Additional approver</strong><p>Only at their assigned gate. A supervisor cannot approve their own request.</p></div><select id="super" style="max-width:48%"><option value="0">Admin only</option></select></label>`:""}`:""}
       ${current==="cab"?`<label class="vfLine"><div><strong>Cab pre-approval</strong><p>Residents can issue a single-use QR or PIN for a pickup or drop. Guards must match the vehicle number. Turning this on makes vehicle type and number required.</p></div>${toggle("cabPass",!!row.cabPass)}</label>`:""}
       ${current==="delivery"?`<label class="vfLine"><div><strong>Leave at gate</strong><p>Allow parcel storage without courier entry. Choose a parcel photo rule. Collection requires the requesting resident’s code.</p></div>
       <select id="parcel">${[["off","Disabled"],["hidden","No photo"],["optional","Optional photo"],["required","Require photo"]].map(([key,title])=>`<option value="${key}" ${(row.parcel??"off")===key?"selected":""}>${title}</option>`).join("")}</select></label>`:""}
@@ -148,7 +156,8 @@ export function mountSetup(
         row.enabled
           ? `<p>Guard app preview · ${required} required · ${selected.filter(k=>f[k]==="optional").length} optional</p>
       ${selected.map((k) => `<div class="vfLine">${label(k)}<b>${f[k] === "required" ? "Required" : "Optional"}</b></div>`).join("")}
-      <div class="vfLine">Flat / host<b>Required</b></div>
+      <div class="vfLine">${current==="service"&&row.commonArea?"Flat / host or common area":"Flat / host"}<b>Required</b></div>
+      ${current==="service"?'<div class="vfLine">Trade and purpose<b>Required</b></div>':""}
       ${current==="cab"?'<div class="vfLine">Cab company &amp; trip<b>Required</b></div>':""}
       ${current==="delivery"?'<div class="vfLine">Delivery company<b>Defaults to Other</b></div>':""}`
           : "<p>Hidden from New entry</p>"
@@ -163,6 +172,30 @@ export function mountSetup(
     function changed(id: string) {
       message = "";
       render(id);
+    }
+    if(row.enabled&&current==="service"){
+      trades.forEach((name,i)=>{
+        const choices=row.trades??trades;
+        const button=el("trade-"+i) as HTMLButtonElement;
+        button.disabled=choices.length===1&&choices[0]===name;
+        button.onclick=()=>{
+          row.trades=choices.includes(name)?choices.filter(t=>t!==name):[...choices,name];
+          changed("trade-"+i);
+        };
+      });
+      for(const k of ["servicePass","commonArea"] as const)el(k).onchange=()=>{
+        row[k]=!row[k];
+        if(row.servicePass)f.name=f.phone="required";
+        if(!row.commonArea)row.supervisor=0;
+        changed(k);
+      };
+      if(row.commonArea){
+        const list=el("super") as HTMLSelectElement;
+        for(const g of draft.guards??[])list.add(new Option(g.name+" · #"+g.id,String(g.id)));
+        if(row.supervisor&&!draft.guards?.some(g=>g.id===row.supervisor))list.add(new Option("Inactive · remove",String(row.supervisor)));
+        list.value=String(row.supervisor??0);
+        list.onchange=()=>{row.supervisor=Number(list.value);changed("super")};
+      }
     }
     if(row.enabled&&current==="cab")el("cabPass").onchange=()=>{
       row.cabPass=!row.cabPass;
