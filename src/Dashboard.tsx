@@ -1,3 +1,4 @@
+import DailyStaff from "./DailyStaff";
 import GuardSetup from "./GuardSetup";
 import GuestProfiles from "./GuestProfiles";
 import VisitorRegister from "./VisitorRegister";
@@ -49,6 +50,7 @@ const nav = [
   ["All users", Users, "People & access"],
   ["Security guards", ShieldCheck],
   ["Guard setup", ClipboardList],
+  ["Daily staff", Users],
   ["Shift management", ShiftClock],
   ["Residents", Building2],
   ["Property management", Building2, "Community"],
@@ -396,7 +398,7 @@ export default function Dashboard({ admin, busy, onLogout, sample }: Props) {
               Preview only · Use fictional details. Changes reset on reload.
             </p>
           )}
-          {page === "Guard setup" ? (sample ? <p>Sign in to manage guard settings.</p> : <GuardSetup/>) : guardView ? <GuardProfile key={guardView.id} record={guardView.id} initial={guardView.tab} back={()=>{showGuard(undefined);void refresh()}}/> : residentView ? <ResidentDetails key={residentView.id} record={residentView.id} status={residentView.status} back={()=>{showResident(undefined);void refresh()}}/> : page === "Visitors" && !sample && !manualVisitors ? <VisitorRegister manual={()=>{showManualVisitors(true);void refresh()}}/> : page === "Guard attendance" ? (sample ? <p>Sign in to view attendance.</p> : <AttendanceDashboard/>) : page === "Shift management" ? (sample ? <p>Sign in to manage shifts.</p> : <ShiftManager key={shiftGuard} guard={shiftGuard} refresh={refresh}/>) : page === "Gate management" ? (sample ? <p>Sign in to manage gates.</p> : <GateManager items={desk?.items??[]} refresh={refresh}/>) : page === "Property management" ? <>
+          {page === "Daily staff" ? (sample ? <p>Sign in to manage daily staff.</p> : <DailyStaff/>) : page === "Guard setup" ? (sample ? <p>Sign in to manage guard settings.</p> : <GuardSetup/>) : guardView ? <GuardProfile key={guardView.id} record={guardView.id} initial={guardView.tab} back={()=>{showGuard(undefined);void refresh()}}/> : residentView ? <ResidentDetails key={residentView.id} record={residentView.id} status={residentView.status} back={()=>{showResident(undefined);void refresh()}}/> : page === "Visitors" && !sample && !manualVisitors ? <VisitorRegister manual={()=>{showManualVisitors(true);void refresh()}}/> : page === "Guard attendance" ? (sample ? <p>Sign in to view attendance.</p> : <AttendanceDashboard/>) : page === "Shift management" ? (sample ? <p>Sign in to manage shifts.</p> : <ShiftManager key={shiftGuard} guard={shiftGuard} refresh={refresh}/>) : page === "Gate management" ? (sample ? <p>Sign in to manage gates.</p> : <GateManager items={desk?.items??[]} refresh={refresh}/>) : page === "Property management" ? <>
             <div className="heading"><div><h1>Property management</h1></div></div>
             {sample ? <p>Sign in to manage properties.</p> :
               desk ? <><GuestProfiles/><PropertyManager site={desk.site}/></> :

@@ -1,0 +1,89 @@
+.dsHome {
+  color: #123c37;
+  padding: clamp(12px, 2vw, 28px);
+  background: #f4f8f7;
+  border-radius: 22px;
+  min-width: 0;
+}
+.dsHome fieldset {
+  padding: 0;
+  border: 0;
+  min-width: 0;
+}
+.dsHome .dsRow {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 12px;
+  align-items: center;
+  margin: 15px 0;
+}
+.dsHome .dsRow:first-child {
+  justify-content: space-between;
+}
+.dsHome button,
+.dsHome input,
+.dsHome select {
+  font: inherit;
+  color: #104f43;
+  background: white;
+  border: 1px solid #c5dbd6;
+  border-radius: 12px;
+  padding: 11px 15px;
+  max-width: 100%;
+}
+.dsHome button {
+  cursor: pointer;
+  font-weight: 700;
+}
+.dsHome button[aria-pressed="true"],
+.dsHome button[value] {
+  background: #006c59;
+  color: white;
+}
+.dsHome button[value="disable"],
+.dsHome button[value="reject"] {
+  background: #973e35;
+}
+.dsHome button:hover {
+  border-color: #008769;
+  box-shadow: 0 3px 12px #143b3510;
+}
+.dsHome .dsCards {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(250px, 100%), 1fr));
+  gap: 14px;
+}
+.dsHome .dsCards button,
+.dsHome form,
+.dsHome label {
+  display: grid;
+  text-align: left;
+  gap: 9px;
+  overflow-wrap: anywhere;
+}
+.dsHome form,
+.dsHome .dsCards button {
+  padding: 20px;
+  border-radius: 18px;
+}
+.dsHome form {
+  max-width: 720px;
+  background: white;
+  gap: 16px;
+}
+.dsHome strong {
+  font-size: 18px;
+}
+.dsHome small {
+  color: #516c68;
+  font-weight: 500;
+}
+.dsHome img {
+  border-radius: 18px;
+}
+.dsHome [role="status"] {
+  padding: 14px;
+  background: #fff2cf;
+  color: #714009;
+  border-radius: 12px;
+}

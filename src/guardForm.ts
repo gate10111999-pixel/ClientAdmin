@@ -102,7 +102,7 @@ export function mountSetup(
       <div class="vfBox vfBody">
       <label class="vfBar"><strong>${types[current]} entry</strong><b>${row.enabled ? "Enabled" : "Disabled"}</b>${toggle("enabled", row.enabled)}</label>
       ${
-        row.enabled
+        current==="dailyStaff" ? `<p class="vfDisabled">Use Daily staff in People &amp; access to verify photos, set working hours and assign flats. Each assigned resident must approve access. Disabling stops new check-ins but allows check-out.</p>` : row.enabled
           ? `<div class="vfGrid">
       <div class="vfColumn"><h3>${icon("form")}Visitor details</h3>
       <p>Required fields must be filled in. Optional fields can be skipped. Hidden fields stay off the form.</p>
@@ -153,7 +153,7 @@ export function mountSetup(
       </fieldset>
       <dialog aria-labelledby="vfPreviewName"><h3 id="vfPreviewName">${icon(current)}${types[current]} entry</h3>
       ${
-        row.enabled
+        current==="dailyStaff" ? "<p>Identify by staff ID, mobile or QR. Match the photo, then select approved flats.</p>" : row.enabled
           ? `<p>Guard app preview · ${required} required · ${selected.filter(k=>f[k]==="optional").length} optional</p>
       ${selected.map((k) => `<div class="vfLine">${label(k)}<b>${f[k] === "required" ? "Required" : "Optional"}</b></div>`).join("")}
       <div class="vfLine">${current==="service"&&row.commonArea?"Flat / host or common area":"Flat / host"}<b>Required</b></div>
@@ -206,7 +206,7 @@ export function mountSetup(
       row.parcel=(e.target as HTMLSelectElement).value;
       changed("parcel");
     };
-    if (row.enabled) {
+    if (row.enabled && current!=="dailyStaff") {
       for (const k of ["checkout", "notify", "admin"] as const) {
         if (el(k))
           el(k).onchange = () => {
@@ -243,7 +243,7 @@ export function mountSetup(
         current = k;
         render("tab-" + k);
       };
-    if (row.enabled)
+    if (row.enabled && current!=="dailyStaff")
       for (const k of keys)
         for (const m of modes)
           el("f-" + k + "-" + m).onclick = () => {
