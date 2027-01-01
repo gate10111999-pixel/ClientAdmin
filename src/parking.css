@@ -1,0 +1,116 @@
+.pkDesk {
+  max-width: 1320px;
+  margin: auto;
+  padding: clamp(14px, 2vw, 32px);
+  color: #123a38;
+  overflow-wrap: anywhere;
+}
+.pkDesk h1,
+.pkDesk p {
+  margin: 4px 0 10px;
+}
+.pkDesk p {
+  color: #526865;
+  line-height: 1.5;
+}
+.pkDesk .pkRow,
+.pkDesk .pkTools {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 12px;
+}
+.pkDesk .pkRow {
+  justify-content: space-between;
+  margin-bottom: 16px;
+}
+.pkDesk .pkTools {
+  align-items: flex-end;
+  gap: 8px;
+}
+.pkDesk label {
+  display: grid;
+  gap: 6px;
+  font-weight: 700;
+}
+.pkDesk :is(input, button, select) {
+  background: white;
+  border: 1px solid #bdd5d0;
+  color: #124941;
+  min-height: 44px;
+  border-radius: 10px;
+  padding: 10px 14px;
+  font: inherit;
+  max-width: 100%;
+  min-width: 0;
+}
+.pkDesk button {
+  font-weight: 700;
+  cursor: pointer;
+}
+.pkDesk button:disabled {
+  opacity: 0.6;
+  cursor: wait;
+}
+.pkDesk :is(.pkPrimary, [aria-pressed="true"]) {
+  background: #006858;
+  color: white;
+}
+.pkDesk .pkStats,
+.pkGrid {
+  display: grid;
+  gap: 12px;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 190px), 1fr));
+  margin: 18px 0;
+}
+.pkStats > div,
+.pkDesk .pkBox,
+.pkDesk [role="status"],
+.pkDesk [role="alert"] {
+  padding: 18px;
+  border: 1px solid #d9e6e4;
+  border-radius: 16px;
+  background: white;
+}
+.pkStats > div:first-child {
+  background: #fff6e6;
+  color: #804407;
+}
+.pkStats > div:last-child,
+.pkDesk [role="status"] {
+  background: #e4f7ee;
+  color: #00594a;
+}
+.pkStats b {
+  display: block;
+  font-size: 28px;
+  margin-bottom: 4px;
+}
+.pkDesk .pkBox b {
+  font-size: 18px;
+  letter-spacing: 0.03em;
+}
+.pkDesk .pkBox p {
+  margin: 5px 0 0;
+}
+.pkDesk [role="alert"] {
+  color: #932b22;
+  background: #fff1ef;
+}
+.pkDesk :focus-visible {
+  outline: 3px solid #237f9f;
+  outline-offset: 2px;
+}
+@media (max-width: 600px) {
+  .pkDesk .pkStats {
+    grid-template-columns: repeat(3, 1fr);
+    font-size: 12px;
+    gap: 5px;
+  }
+  .pkStats > div {
+    padding: 10px;
+  }
+  .pkDesk .pkTools > * {
+    max-width: 100%;
+  }
+}
