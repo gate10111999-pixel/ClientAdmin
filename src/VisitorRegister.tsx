@@ -689,7 +689,7 @@ export default function VisitorRegister({ manual }: { manual: () => void }) {
                           <div className="vr-who">
                             {photo(r)}
                             <div>
-                              <strong>{r.name}</strong>{r.type==="service"&&r.detail?<small>{r.detail}</small>:r.company && <small>{r.company}{r.trip?" · "+cap(r.trip):""}</small>}
+                              <strong>{r.name}</strong>{(r.type==="service"||r.type==="other")&&r.detail?<small>{r.detail}</small>:r.company && <small>{r.company}{r.trip?" · "+cap(r.trip):""}</small>}
                               <span>
                                 {r.phone
                                   ? "•••• " + r.phone.slice(-4)

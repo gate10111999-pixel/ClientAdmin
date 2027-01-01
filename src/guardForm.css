@@ -442,3 +442,11 @@
   .vfSetup #vfNext {font-size:14px;}
   .vfSetup .vfSaved #save {grid-column:1/-1;}
 }
+
+.vfSetup .vfReasons {margin:16px 0;padding:16px;background:#f1faf7;border:1px solid #cce6dc;border-radius:14px}
+.vfReasons #reasonList,.vfReasons .vfAdd {display:flex;flex-wrap:wrap;gap:8px;margin:12px 0}
+.vfSetup .vfReasons button {padding:9px 12px;border:1px solid #9ecfc1;background:white;color:#095e50;border-radius:18px;overflow-wrap:anywhere;max-width:100%;height:auto;white-space:normal}
+.vfSetup .vfAdd input {min-width:0;flex:1 1 160px;border:1px solid #9ecfc1;padding:10px;background:white;border-radius:9px;font:inherit}
+.vfSetup .vfAdd button {background:#006858;color:white;border-radius:9px}
+.vfSetup .vfReasons small {color:#375a54}
+.vfSetup .vfReasons :focus-visible {outline:3px solid #147898;outline-offset:2px}

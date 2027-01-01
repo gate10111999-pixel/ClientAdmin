@@ -40,7 +40,7 @@ type Draft = {
     checkIn: boolean;
     types: Record<
       Kind,
-      { enabled: boolean; trades?:string[]; servicePass?:boolean; commonArea?:boolean; supervisor?:number; cabPass?: boolean; parcel?: string; movement?: Movement; fields: Record<Key, Mode> }
+      { enabled: boolean; reasons?:string[]; trades?:string[]; servicePass?:boolean; commonArea?:boolean; supervisor?:number; cabPass?: boolean; parcel?: string; movement?: Movement; fields: Record<Key, Mode> }
     >;
   };
 };
@@ -65,7 +65,7 @@ export function mountSetup(
     const failed = dirty && !!message;
     const selected = keys.filter((k) => f[k] !== "hidden");
     const all = Object.keys(types) as Kind[];
-    const required = (current==="cab"||current==="service"?2:0) + selected.filter((k) => f[k] === "required").length + 1;
+    const required = (current==="cab"||current==="service"||current==="other"?2:0) + selected.filter((k) => f[k] === "required").length + 1;
     const toggle = (id: string, on: boolean) =>
       `<input class="vfSwitch" id="${id}" type="checkbox" role="switch" ${on ? "checked" : ""}>`;
     const paths = {
@@ -106,6 +106,14 @@ export function mountSetup(
           ? `<div class="vfGrid">
       <div class="vfColumn"><h3>${icon("form")}Visitor details</h3>
       <p>Required fields must be filled in. Optional fields can be skipped. Hidden fields stay off the form.</p>
+      ${current==="other"?`<section class="vfReasons">
+        <strong>Visit categories</strong>
+        <p>Guards select a category and enter a reason. The resident reviews both before approving entry.</p>
+        <div id="reasonList"></div>
+        <div class="vfAdd"><input id="reasonInput" aria-label="New category" placeholder="e.g. Home tutor" maxlength="40">
+        <button type="button" id="addReason">Add category</button></div>
+        <small id="reasonInfo" role="status"></small>
+      </section>`:""}
       ${keys
         .map(
           (
@@ -157,6 +165,7 @@ export function mountSetup(
           ? `<p>Guard app preview · ${required} required · ${selected.filter(k=>f[k]==="optional").length} optional</p>
       ${selected.map((k) => `<div class="vfLine">${label(k)}<b>${f[k] === "required" ? "Required" : "Optional"}</b></div>`).join("")}
       <div class="vfLine">${current==="service"&&row.commonArea?"Flat / host or common area":"Flat / host"}<b>Required</b></div>
+      ${current==="other"?'<div class="vfLine">Category and reason<b>Required</b></div>':""}
       ${current==="service"?'<div class="vfLine">Trade and purpose<b>Required</b></div>':""}
       ${current==="cab"?'<div class="vfLine">Cab company &amp; trip<b>Required</b></div>':""}
       ${current==="delivery"?'<div class="vfLine">Delivery company<b>Defaults to Other</b></div>':""}`
@@ -172,6 +181,35 @@ export function mountSetup(
     function changed(id: string) {
       message = "";
       render(id);
+    }
+    if(row.enabled && current==="other"){
+      const list=row.reasons??["Interview","Property viewing","Document collection","Personal errand"];
+      const input=el("reasonInput") as HTMLInputElement;
+      const info=el("reasonInfo");
+      info.textContent=list.length+" of 12 categories · Keep at least one. Save settings to apply.";
+      list.forEach((name,i)=>{
+        const chip=document.createElement("button");
+        chip.type="button";
+        chip.disabled=list.length===1;
+        chip.setAttribute("aria-label","Remove "+name);
+        chip.textContent=name+(chip.disabled?"":"  ×");
+        chip.onclick=()=>{
+          row.reasons=list.filter((_,j)=>j!==i);
+          changed("reasonInput");
+        };
+        el("reasonList").append(chip);
+      });
+      const add=()=>{
+        const name=input.value.trim().replace(/ +/g," ");
+        const error=list.length>=12?"Remove a category before adding another."
+          : !/^[\p{L}\p{N}][\p{L}\p{M}\p{N} &()./'-]{0,39}$/u.test(name)?"Start with a letter or number. Use up to 40 characters."
+          : list.some(x=>x.toLowerCase()===name.toLowerCase())?"This category already exists.":"";
+        if(error){info.textContent=error;input.focus();return;}
+        row.reasons=[...list,name];
+        changed("reasonInput");
+      };
+      el("addReason").onclick=add;
+      input.onkeydown=e=>{if(e.key==="Enter"&&!e.isComposing){e.preventDefault();add();}};
     }
     if(row.enabled&&current==="service"){
       trades.forEach((name,i)=>{
@@ -263,6 +301,12 @@ export function mountSetup(
       if (saved) {
         message = "";
         render();
+        return;
+      }
+      const pending=host.querySelector<HTMLInputElement>("#reasonInput");
+      if(pending?.value.trim()){
+        el("reasonInfo").textContent="Add the category or clear its name before saving.";
+        pending.focus();
         return;
       }
       if (!dirty) return;
