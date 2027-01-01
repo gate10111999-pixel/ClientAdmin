@@ -33,7 +33,9 @@ const verbs: Record<string, string> = {
   entry: "Entered",
   exit: "Exited",
   register: "Requested",
-  approve: "Approved",
+  approve: "Approved and assigned",
+  approve_only: "Approved without a slot",
+  assign: "Slot assigned",
   reject: "Rejected",
   cancel: "Cancelled",
   revoke: "Revoked",
@@ -98,23 +100,28 @@ export default function Parking() {
           : filter === "Inside"
             ? v.inside
             : v.state === filter)) &&
-      matches([v.plate, v.owner, v.flat, v.slot].join(" ")),
+      [v.plate, v.owner, v.flat, v.slot].some((value) => matches(value ?? "")),
   );
   const history = desk?.history.filter((e) => matches(e.plate)) ?? [];
   function act(v: Vehicle, op: string, slot = "") {
     const choice = slots.find((s) => String(s.id) === slot);
+    const who = [v.plate, v.owner, v.flat].filter(Boolean).join(" · ");
+    if ((op === "approve" || op === "assign") && !choice) return;
     const text =
-      op === "approve"
-        ? "Approve " +
-          v.plate +
-          " for " +
-          v.flat +
-          " and reserve " +
-          choice?.label +
-          "?"
-        : op === "reject"
-          ? "Reject " + v.plate + "?"
-          : "Revoke " + v.plate + " and release " + v.slot + "?";
+      op === "approve_only"
+        ? "Approve gate access without reserving a slot for " + who + "?"
+        : op === "approve" || op === "assign"
+          ? (op === "approve" ? "Approve and assign " : "Assign ") +
+            choice?.label +
+            " to " +
+            who +
+            "?"
+          : op === "reject"
+            ? "Reject " + who + "?"
+            : "Revoke gate access for " +
+              who +
+              (v.slot ? " and release " + v.slot : "") +
+              "?";
     if (window.confirm(text))
       void load({ op, slot, id: String(v.id), revision: String(v.revision) });
   }
@@ -123,7 +130,10 @@ export default function Parking() {
       <div className="pkRow">
         <div>
           <h1>Vehicle parking</h1>
-          <p>Assign resident vehicles to slots and review gate activity.</p>
+          <p>
+            Find a resident by plate number. Approve gate access with or without
+            a parking slot.
+          </p>
         </div>
         <button disabled={busy} onClick={() => void load()}>
           {busy ? "Updating…" : "Refresh"}
@@ -168,7 +178,7 @@ export default function Parking() {
                   placeholder={
                     tab === "Activity"
                       ? "Vehicle number"
-                      : "Plate, resident, flat or slot"
+                      : "Plate or last 4 digits, name, flat"
                   }
                   value={query}
                   onChange={(e) => search(e.target.value)}
@@ -255,8 +265,8 @@ export default function Parking() {
             <>
               {!slots.length && (
                 <p className="pkBox">
-                  Open Slots to create a car or two-wheeler space before
-                  approving a request.
+                  No slots set up. You can approve vehicles now and assign slots
+                  later.
                 </p>
               )}
               {!visible.length && (
@@ -267,29 +277,49 @@ export default function Parking() {
               {visible.map((v) => {
                 const free = slots.filter((s) => s.kind === v.kind && s.free);
                 return (
-                  <article className="pkBox pkRow" key={v.id}>
+                  <article
+                    className="pkBox pkRow"
+                    key={v.id + "-" + v.revision}
+                  >
                     <div>
                       <b>{v.plate}</b> · {label[v.kind]}
                       <p>{[v.flat, v.owner].filter(Boolean).join(" · ")}</p>
                     </div>
                     <div>
                       <strong>{v.state}</strong>
-                      {v.slot && (
+                      {v.state === "Approved" && (
                         <p>
-                          {v.slot} · {v.inside ? "Inside" : "Outside"}
+                          {v.slot ?? "No assigned slot"} ·{" "}
+                          {v.inside ? "Inside" : "Outside"}
                         </p>
                       )}
                     </div>
-                    {v.state === "Pending" && (
+                    {(v.state === "Pending" ||
+                      (v.state === "Approved" &&
+                        !v.slot &&
+                        !v.inside &&
+                        v.active)) && (
                       <div className="pkTools">
-                        {v.active && free.length > 0 ? (
+                        {v.state === "Pending" &&
+                          (v.active ? (
+                            <button
+                              className="pkPrimary"
+                              disabled={busy}
+                              onClick={() => act(v, "approve_only")}
+                            >
+                              Approve without slot
+                            </button>
+                          ) : (
+                            <span>Membership inactive</span>
+                          ))}
+                        {v.active && free.length > 0 && (
                           <form
                             className="pkTools"
                             onSubmit={(e) => {
                               e.preventDefault();
                               act(
                                 v,
-                                "approve",
+                                v.state === "Pending" ? "approve" : "assign",
                                 String(
                                   new FormData(e.currentTarget).get("slot"),
                                 ),
@@ -309,23 +339,21 @@ export default function Parking() {
                                 </option>
                               ))}
                             </select>
-                            <button className="pkPrimary" disabled={busy}>
-                              Approve &amp; assign
+                            <button disabled={busy}>
+                              {v.state === "Pending"
+                                ? "Approve & assign"
+                                : "Assign slot"}
                             </button>
                           </form>
-                        ) : (
-                          <span>
-                            {v.active
-                              ? "Create a matching slot first"
-                              : "Membership inactive"}
-                          </span>
                         )}
-                        <button
-                          disabled={busy}
-                          onClick={() => act(v, "reject")}
-                        >
-                          Reject
-                        </button>
+                        {v.state === "Pending" && (
+                          <button
+                            disabled={busy}
+                            onClick={() => act(v, "reject")}
+                          >
+                            Reject
+                          </button>
+                        )}
                       </div>
                     )}
                     {v.state === "Approved" &&
