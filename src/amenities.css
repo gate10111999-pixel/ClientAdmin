@@ -1,0 +1,205 @@
+.amDesk {
+  display: grid;
+  gap: 20px;
+  container-type: inline-size;
+  grid-template-columns: minmax(0, 1fr);
+  color: #18353c;
+  overflow-wrap: anywhere;
+}
+.amDesk * {
+  box-sizing: border-box;
+  min-width: 0;
+}
+.amDesk h1,
+.amDesk h2,
+.amDesk p {
+  margin: 0;
+}
+.amDesk h2 {
+  font-size: 16px;
+}
+.amDesk p {
+  font-size: 13px;
+  color: #536c77;
+  line-height: 1.55;
+  margin-top: 5px;
+}
+.amDesk svg {
+  width: 17px;
+  height: 17px;
+  flex: none;
+}
+.amDesk :is(.amRow, .amFlex, .amTabs, button) {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px;
+}
+.amDesk .amRow {
+  justify-content: space-between;
+  gap: 14px;
+}
+.amDesk :is(button, select, input) {
+  font: inherit;
+  font-size: 13px;
+  padding: 9px 12px;
+  min-height: 40px;
+  border-radius: 10px;
+  border: 1px solid #ccdae0;
+  color: #183e43;
+  background: white;
+  max-width: 100%;
+  width: auto;
+}
+.amDesk button {
+  cursor: pointer;
+  font-weight: 750;
+  justify-content: center;
+}
+.amDesk button:enabled:hover,
+.amDesk button[aria-pressed="true"] {
+  background: #e1f6ef;
+  color: #006657;
+  border-color: #73bcae;
+}
+.amDesk button.amGreen {
+  background: #006e60;
+  color: white;
+  border-color: #006e60;
+}
+.amDesk button.amGreen:enabled:hover {
+  background: #005347;
+  color: white;
+}
+.amDesk button:disabled {
+  opacity: 0.6;
+}
+.amDesk .amPanel,
+.amDesk dialog {
+  background: white;
+  border: 1px solid #dbe5ea;
+  border-radius: 18px;
+  box-shadow: 0 4px 12px #23345406;
+  color: inherit;
+}
+.amDesk :is(.amTabs, .amSlot, .amTools, .amFoot) {
+  padding: 18px 22px;
+}
+.amDesk .amTabs button {
+  border-color: transparent;
+}
+.amDesk .amTabs b {
+  border-radius: 8px;
+  background: #edf3f6;
+  padding: 3px 8px;
+}
+.amDesk .amTools {
+  background: #f6f9fa;
+}
+.amDesk .amSlot {
+  display: grid;
+  align-items: center;
+  gap: 15px;
+  grid-template-columns: 1.2fr 1fr 1fr 1.2fr;
+  border-bottom: 1px solid #e4edef;
+}
+.amDesk progress {
+  height: 6px;
+  width: 120px;
+  max-width: 100%;
+  accent-color: #008673;
+}
+.amDesk .amPill {
+  display: inline-block;
+  border-radius: 12px;
+  background: #eef2f6;
+  color: #48616e;
+  padding: 4px 10px;
+  font-size: 12px;
+}
+.amDesk
+  .amPill:is(
+    [data-state="Confirmed"],
+    [data-state="Open"],
+    [data-state="Inside"]
+  ),
+.amDesk [role="status"] {
+  color: #00624f;
+  background: #ddf7ef;
+}
+.amDesk [data-state="Pending"] {
+  background: #fff1d7;
+  color: #905300;
+}
+.amDesk [role="alert"],
+.amDesk [data-state="Full"] {
+  background: #fff0f0;
+  color: #a42130;
+}
+.amDesk [role] {
+  padding: 10px;
+  border-radius: 10px;
+}
+.amDesk .amEmpty {
+  padding: 54px 18px;
+  text-align: center;
+  display: grid;
+  justify-items: center;
+  gap: 10px;
+}
+.amDesk .amEmpty svg {
+  width: 40px;
+  height: 40px;
+  color: #008370;
+}
+.amDesk dialog {
+  margin: auto;
+  padding: 22px;
+  width: min(480px, 96vw);
+  max-height: 92dvh;
+  overflow: auto;
+}
+.amDesk dialog::backdrop {
+  background: #0a27378c;
+}
+.amDesk dialog :is(form, label, .amPair) {
+  display: grid;
+  gap: 12px;
+}
+.amDesk dialog form {
+  margin-top: 14px;
+}
+.amDesk dialog label {
+  margin: 0;
+  gap: 5px;
+  font-size: 13px;
+  font-weight: 750;
+}
+.amDesk dialog :is(input, select) {
+  width: 100%;
+  font-weight: 500;
+}
+.amDesk .amPair {
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+}
+@container (max-width:800px) {
+  .amDesk .amSlot {
+    grid-template-columns: 1fr 1fr;
+  }
+  .amDesk :is(.amTabs, .amSlot, .amTools, .amFoot) {
+    padding: 14px;
+  }
+}
+@container (max-width:460px) {
+  .amDesk .amTabs button {
+    padding: 7px;
+    font-size: 12px;
+    gap: 4px;
+  }
+  .amDesk .amTabs svg {
+    display: none;
+  }
+  .amDesk .amSlot {
+    grid-template-columns: 1fr;
+  }
+}
