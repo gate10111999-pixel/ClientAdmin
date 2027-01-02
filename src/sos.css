@@ -1,0 +1,64 @@
+.sosBoard {
+  padding: 18px;
+  margin-bottom: 20px;
+  background: white;
+  border: 1px solid #d6e5e0;
+  border-radius: 18px;
+  color: #11362f;
+}
+.sosBoard header,
+.sosBoard article,
+.sosBoard form {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  flex-wrap: wrap;
+  position: static;
+  height: auto;
+}
+.sosBoard strong {
+  font-size: 19px;
+}
+.sosBoard article {
+  margin-top: 12px;
+  padding: 16px;
+  border-left: 5px solid #ac2639;
+  background: #fff1ef;
+  border-radius: 12px;
+  overflow-wrap: anywhere;
+}
+.sosBoard article.drill {
+  border-color: #2156a0;
+  background: #edf5ff;
+}
+.sosBoard article.closed {
+  border-color: #008563;
+  background: #eef9f5;
+}
+.sosBoard p {
+  margin: 6px 0;
+  font-size: 14px;
+}
+.sosBoard [role="alert"] {
+  color: #992034;
+}
+.sosBoard input,
+.sosBoard button {
+  border: 1px solid #b7cfca;
+  border-radius: 10px;
+  padding: 11px;
+  font: inherit;
+}
+.sosBoard input {
+  width: min(265px, 60vw);
+}
+.sosBoard button {
+  background: #006854;
+  color: white;
+  font-weight: 700;
+  cursor: pointer;
+}
+.sosBoard button:disabled {
+  opacity: 0.55;
+}

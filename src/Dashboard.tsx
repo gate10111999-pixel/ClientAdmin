@@ -1,3 +1,4 @@
+import Sos from "./Sos";
 import Parking from "./Parking";
 import { CarFront } from "lucide-react";
 import DailyStaff from "./DailyStaff";
@@ -396,6 +397,7 @@ export default function Dashboard({ admin, busy, onLogout, sample }: Props) {
           </div>
         </header>
         <main>
+          {!sample && desk && <Sos key={desk.code} history={page==="Incidents"}/>}
           {sample && (
             <p className="demo">
               Preview only · Use fictional details. Changes reset on reload.
