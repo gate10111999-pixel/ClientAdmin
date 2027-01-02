@@ -1,3 +1,30 @@
+import {
+  ArrowLeft,
+  Users,
+  RefreshCw,
+  Clock,
+  MapPin,
+  UserRound,
+  CalendarClock,
+  MessageSquare,
+  CheckCircle2,
+  Play,
+  Send,
+  UserRoundPlus,
+  X,
+  Expand,
+  ChevronRight,
+  Paperclip,
+  Search,
+  Download,
+  Inbox,
+  AlertCircle,
+  ClipboardList,
+  Zap,
+  Droplets,
+  Wrench,
+  History,
+} from "lucide-react";
 import { useState, useRef, useEffect } from "react";
 import { request } from "./auth/api";
 import "./helpdesk.css";
@@ -110,6 +137,94 @@ function report(items: Ticket[], zone: string) {
   a.click();
   setTimeout(() => URL.revokeObjectURL(a.href), 5000);
 }
+
+function date(s: string) {
+  const m = /^(\d{4})-(\d{2})-(\d{2}) (\d{2}):(\d{2})$/.exec(s);
+  if (!m) return s;
+  const h = Number(m[4]);
+  return (
+    Number(m[3]) +
+    " " +
+    [
+      "Jan",
+      "Feb",
+      "Mar",
+      "Apr",
+      "May",
+      "Jun",
+      "Jul",
+      "Aug",
+      "Sep",
+      "Oct",
+      "Nov",
+      "Dec",
+    ][Number(m[2]) - 1] +
+    " " +
+    m[1] +
+    ", " +
+    (h % 12 || 12) +
+    ":" +
+    m[5] +
+    (h < 12 ? " AM" : " PM")
+  );
+}
+function Badge({ value }: { value: string }) {
+  return (
+    <span className="hdBadge" data-kind={value}>
+      {value}
+    </span>
+  );
+}
+const events: Record<string, string> = {
+  create: "reported the issue",
+  assign: "assigned a technician",
+  comment: "added a comment",
+  start: "started work",
+  resolve: "marked as resolved",
+  close: "closed the ticket",
+  reopen: "reopened the ticket",
+};
+function Modal({
+  title,
+  close,
+  busy,
+  children,
+}: {
+  title: string;
+  close: () => void;
+  busy: boolean;
+  children: React.ReactNode;
+}) {
+  const ref = useRef<HTMLDialogElement>(null);
+  useEffect(() => {
+    const el = ref.current!;
+    el.showModal();
+    return () => el.close();
+  }, []);
+  return (
+    <dialog
+      ref={ref}
+      aria-label={title}
+      onCancel={(e) => {
+        e.preventDefault();
+        if (!busy) close();
+      }}
+    >
+      <div className="hdLine">
+        <h2>{title}</h2>
+        <button
+          type="button"
+          aria-label="Close"
+          disabled={busy}
+          onClick={close}
+        >
+          <X />
+        </button>
+      </div>
+      {children}
+    </dialog>
+  );
+}
 export default function Helpdesk() {
   const [data, set] = useState<Data>(),
     [focus, show] = useState<Ticket>(),
@@ -121,6 +236,26 @@ export default function Helpdesk() {
     [note, write] = useState(""),
     [dept, department] = useState(""),
     [name, tech] = useState("");
+  const [modal, open] = useState<
+    "photo" | "assign" | "resolve" | "start" | null
+  >(null);
+  const [update, edit] = useState("");
+  const top = useRef<HTMLHeadingElement>(null);
+  const last = useRef(0);
+  function dismiss() {
+    open(null);
+    edit("");
+    fail("");
+  }
+  useEffect(() => {
+    if (focus || team) {
+      top.current?.focus({ preventScroll: true });
+      top.current?.scrollIntoView({ block: "nearest" });
+    } else if (last.current) {
+      window.scrollTo(0, last.current);
+      last.current = 0;
+    }
+  }, [focus?.id, team]);
   const lock = useRef(false);
   async function run(op = "list", fields: Record<string, string> = {}) {
     if (lock.current) return;
@@ -159,6 +294,7 @@ export default function Helpdesk() {
       } else {
         const ticket = d.items[0];
         if (!ticket) throw Error("Ticket unavailable. Refresh the list.");
+        if (!focus) last.current = window.scrollY;
         show(ticket);
         set((old) => ({
           ...d,
@@ -168,7 +304,8 @@ export default function Helpdesk() {
           ],
         }));
       }
-      write("");
+      if (op === "comment" || !focus) write("");
+      dismiss();
     } catch (e) {
       fail(
         e instanceof Error
@@ -196,44 +333,77 @@ export default function Helpdesk() {
       [x.id, x.place, x.from, x.description, x.category, x.assignee, x.priority]
         .join(" ")
         .toLowerCase()
-        .includes(q.trim().toLowerCase()),
+        .includes(q.trim().replace(/^#/, "").toLowerCase()),
   );
   const action = (op: string, values: Record<string, string> = {}) =>
     void run(op, {
       id: String(focus?.id),
       revision: String(focus?.revision),
-      note: note.trim(),
+      note: op === "comment" ? note.trim() : update.trim(),
       ...values,
     });
+
+  const active = members.filter((m) => Number(m.active));
+  const Icon =
+    focus?.category === "Electrical"
+      ? Zap
+      : focus?.category === "Plumbing"
+        ? Droplets
+        : Wrench;
+  function back() {
+    manage(false);
+    show(undefined);
+    write("");
+    dismiss();
+  }
   return (
-    <section className="mggHelp">
+    <div className="mggHelp">
       <div className="hdLine">
-        <div>
-          <small>COMMUNITY SERVICES</small>
-          <h1>Helpdesk</h1>
-          <span>{data?.zone} · Resident complaints and guard reports</span>
+        <div className="hdFlex">
+          {(focus || team) && (
+            <button disabled={busy} onClick={back}>
+              <ArrowLeft />
+              Tickets
+            </button>
+          )}
+          <h1 ref={top} tabIndex={-1}>
+            {team
+              ? "Helpdesk team"
+              : focus
+                ? "Ticket #" + focus.id
+                : "Helpdesk"}
+          </h1>
+          {focus && (
+            <>
+              <Badge value={focus.state} />
+              <Badge value={focus.priority} />
+            </>
+          )}
         </div>
-        <div className="hdLine">
-          <button
-            disabled={busy}
-            onClick={() => {
-              show(undefined);
-              manage(!team);
-              fail("");
-              write("");
-            }}
-          >
-            {team ? "Tickets" : "Manage team"}
-          </button>
+        <div className="hdFlex">
+          {!team && !focus && (
+            <button
+              disabled={busy}
+              onClick={() => {
+                last.current = window.scrollY;
+                manage(true);
+                fail("");
+              }}
+            >
+              <Users />
+              Manage team
+            </button>
+          )}
           <button
             disabled={busy}
             onClick={() => (focus ? action("view") : void run())}
           >
+            <RefreshCw />
             {busy ? "Updating…" : "Refresh"}
           </button>
         </div>
       </div>
-      {error && <p role="alert">{error}</p>}
+      {!modal && error && <p role="alert">{error}</p>}
       {team ? (
         <div className="hdCard">
           <h2>Departments & technicians</h2>
@@ -242,7 +412,7 @@ export default function Helpdesk() {
             appear on assigned tickets. Contact the technician separately.
           </p>
           <form
-            className="hdLine"
+            className="hdLine hdTeam"
             onSubmit={(e) => {
               e.preventDefault();
               void run("team", {
@@ -298,156 +468,335 @@ export default function Helpdesk() {
           ))}
         </div>
       ) : focus ? (
-        <div key={focus.id + "-" + focus.revision}>
-          <button
-            disabled={busy}
-            onClick={() => {
-              show(undefined);
-              write("");
-              fail("");
-            }}
-          >
-            ← Tickets
-          </button>
-          <div className="hdGrid">
-            <div className="hdCard">
-              <small>
-                #{focus.id} · {focus.state} · {focus.priority}
-              </small>
-              <h2>
-                {focus.category} · {focus.place}
+        <div className="hdGrid" key={focus.id}>
+          <div className="hdCard hdIssue">
+            <div className="hdFlex">
+              <div className="hdIcon">
+                <Icon />
+              </div>
+              <div>
+                <h2>{focus.category}</h2>
+                <div className="hdFlex">
+                  <MapPin />
+                  {focus.place}
+                </div>
+              </div>
+            </div>
+            <p className="hdDesc">{focus.description}</p>
+            <div className="hdFlex hdInfo">
+              <UserRound />
+              {focus.from}
+            </div>
+            <div className="hdFlex hdInfo">
+              <Clock />
+              Reported {date(focus.created)}
+            </div>
+            {focus.preferred && (
+              <div className="hdFlex hdInfo">
+                <CalendarClock />
+                Preferred visit · {focus.preferred}
+              </div>
+            )}
+            {focus.image && (
+              <button className="hdPhoto" onClick={() => open("photo")}>
+                <img alt="" src={focus.image} />
+                View photo
+                <Expand />
+              </button>
+            )}
+            {focus.rating != null && (
+              <strong>Reporter rating · {focus.rating}/5</strong>
+            )}
+          </div>
+          <div className="hdCard hdWork">
+            <div className="hdLine">
+              <h2>Assignment</h2>
+              {live(focus) && !!focus.team && (
+                <button disabled={busy} onClick={() => open("assign")}>
+                  Reassign
+                </button>
+              )}
+            </div>
+            <div className="hdFlex">
+              <div className="hdIcon">
+                <UserRound />
+              </div>
+              <div>
+                <span>Technician</span>
+                <strong>{focus.assignee || "Unassigned"}</strong>
+              </div>
+            </div>
+            {focus.due && (
+              <div className="hdFlex">
+                <div className="hdIcon">
+                  <CalendarClock />
+                </div>
+                <div>
+                  <span>Target time</span>
+                  <strong className={focus.overdue ? "hdLate" : ""}>
+                    {date(focus.due)}
+                    {focus.overdue ? " · Overdue" : ""}
+                  </strong>
+                </div>
+              </div>
+            )}
+            {live(focus) &&
+              (focus.state === "Assigned" ? (
+                <button
+                  className="hdGo"
+                  disabled={busy}
+                  onClick={() => open("start")}
+                >
+                  <Play />
+                  Start work
+                </button>
+              ) : focus.state === "In progress" ? (
+                <button
+                  className="hdGo"
+                  disabled={busy}
+                  onClick={() => open("resolve")}
+                >
+                  <CheckCircle2 />
+                  Mark resolved
+                </button>
+              ) : (
+                <button
+                  className="hdGo"
+                  disabled={busy}
+                  onClick={() => open("assign")}
+                >
+                  <UserRoundPlus />
+                  Assign technician
+                </button>
+              ))}
+            {focus.state === "Resolved" && (
+              <p>Waiting for the reporter to confirm or reopen.</p>
+            )}
+            {focus.state === "Closed" && <p>This ticket is closed.</p>}
+          </div>
+          {focus.state !== "Closed" && (
+            <form
+              className="hdCard hdReply"
+              onSubmit={(e) => {
+                e.preventDefault();
+                if (note.trim()) action("comment");
+              }}
+            >
+              <label>
+                Message to reporter
+                <textarea
+                  rows={3}
+                  maxLength={600}
+                  value={note}
+                  disabled={busy}
+                  placeholder="Share a progress update…"
+                  onChange={(e) => write(e.target.value)}
+                />
+              </label>
+              <div className="hdLine">
+                <span>{note.length}/600</span>
+                <button disabled={!note.trim() || busy}>
+                  <Send />
+                  Send comment
+                </button>
+              </div>
+            </form>
+          )}
+          <div className="hdCard hdHistory">
+            <div className="hdLine">
+              <h2 className="hdFlex">
+                <History />
+                Activity
               </h2>
-              <p>
-                {focus.from} · {focus.created}
-              </p>
-              <p className="hdDesc">{focus.description}</p>
-              {focus.preferred && <p>Preferred visit · {focus.preferred}</p>}
-              {focus.image && (
-                <img src={focus.image} alt="Issue attached by reporter" />
-              )}
-              <h3>{focus.assignee || "Unassigned"}</h3>
-              {focus.due && (
-                <p className={focus.overdue ? "hdLate" : ""}>
-                  Target · {focus.due} {focus.overdue ? " · Overdue" : ""}
-                </p>
-              )}
-              {focus.rating && <strong>Feedback · {focus.rating}/5</strong>}
-              {live(focus) && (
+              <span>Latest first · {data?.zone}</span>
+            </div>
+            {focus.history
+              ?.slice()
+              .reverse()
+              .map((h, i) => {
+                const EventIcon =
+                  h.action === "comment"
+                    ? MessageSquare
+                    : h.action === "assign"
+                      ? UserRoundPlus
+                      : h.action === "start"
+                        ? Play
+                        : h.action === "create"
+                          ? Inbox
+                          : CheckCircle2;
+                return (
+                  <div className="hdEvent" key={i}>
+                    <div className="hdMark">
+                      <EventIcon />
+                    </div>
+                    <div>
+                      <div className="hdLine">
+                        <strong>
+                          {h.role.charAt(0).toUpperCase() + h.role.slice(1)}{" "}
+                          {events[h.action] || h.action}
+                        </strong>
+                        <span>{date(h.at)}</span>
+                      </div>
+                      {h.note && (
+                        <p>
+                          {h.action === "assign"
+                            ? h.note.replace(
+                                /\d{4}-\d\d-\d\d \d\d:\d\d/,
+                                (v) => "Due " + date(v),
+                              )
+                            : h.note}
+                        </p>
+                      )}
+                    </div>
+                  </div>
+                );
+              })}
+          </div>
+          {modal && (
+            <Modal
+              busy={busy}
+              close={dismiss}
+              title={
+                modal === "photo"
+                  ? "Ticket photo"
+                  : modal === "assign"
+                    ? focus.team
+                      ? "Reassign ticket"
+                      : "Assign technician"
+                    : modal === "start"
+                      ? "Start work"
+                      : "Mark resolved"
+              }
+            >
+              {modal === "photo" ? (
+                <img
+                  className="hdFull"
+                  src={focus.image}
+                  alt="Photo from reporter"
+                />
+              ) : modal === "assign" && !active.length ? (
+                <>
+                  <p>
+                    Add or activate a technician before assigning this ticket.
+                  </p>
+                  <button
+                    onClick={() => {
+                      back();
+                      manage(true);
+                    }}
+                  >
+                    Manage team
+                  </button>
+                </>
+              ) : (
                 <form
                   onSubmit={(e) => {
                     e.preventDefault();
                     const f = new FormData(e.currentTarget);
-                    action("assign", {
-                      team: String(f.get("team")),
-                      hours: String(f.get("hours")),
-                      priority: String(f.get("priority")),
-                    });
+                    if (modal === "resolve" && !update.trim()) return;
+                    action(
+                      modal,
+                      modal === "assign"
+                        ? {
+                            team: String(f.get("team")),
+                            hours: String(f.get("hours")),
+                            priority: String(f.get("priority")),
+                          }
+                        : {},
+                    );
                   }}
                 >
-                  <label>
-                    Assign technician
-                    <select
-                      name="team"
-                      required
-                      defaultValue={focus.team || ""}
-                    >
-                      <option value="">Select team member</option>
-                      {members
-                        .filter((m) => Number(m.active))
-                        .map((m) => (
-                          <option key={m.id} value={m.id}>
-                            {m.department} · {m.technician}
-                          </option>
-                        ))}
-                    </select>
-                  </label>
-                  {!members.some((m) => Number(m.active)) && (
-                    <p>Use Manage team to add a technician first.</p>
+                  {modal === "assign" && (
+                    <>
+                      <label>
+                        Technician
+                        <select
+                          name="team"
+                          required
+                          defaultValue={
+                            active.some((m) => m.id === focus.team)
+                              ? focus.team
+                              : ""
+                          }
+                        >
+                          <option value="">Select technician</option>
+                          {active.map((m) => (
+                            <option key={m.id} value={m.id}>
+                              {m.department} · {m.technician}
+                            </option>
+                          ))}
+                        </select>
+                      </label>
+                      <div className="hdPair">
+                        <label>
+                          Priority
+                          <select name="priority" defaultValue={focus.priority}>
+                            {["Low", "Normal", "High", "Urgent"].map((v) => (
+                              <option key={v}>{v}</option>
+                            ))}
+                          </select>
+                        </label>
+                        <label>
+                          Due in hours
+                          <input
+                            type="number"
+                            name="hours"
+                            min="1"
+                            max="720"
+                            required
+                            defaultValue={24}
+                          />
+                        </label>
+                      </div>
+                      <p>
+                        {focus.team
+                          ? "Reassigning resets the deadline and changes the status to Assigned. "
+                          : ""}
+                        Contact the technician separately.
+                      </p>
+                    </>
                   )}
-                  <div className="hdLine">
-                    <label>
-                      Priority
-                      <select name="priority" defaultValue={focus.priority}>
-                        {["Low", "Normal", "High", "Urgent"].map((v) => (
-                          <option key={v}>{v}</option>
-                        ))}
-                      </select>
-                    </label>
-                    <label>
-                      Due in hours
-                      <input
-                        type="number"
-                        required
-                        name="hours"
-                        min="1"
-                        max="720"
-                        defaultValue={24}
-                      />
-                    </label>
-                  </div>
-                  <button
-                    disabled={busy || !members.some((m) => Number(m.active))}
-                  >
-                    {focus.team ? "Reassign & reset target" : "Assign ticket"}
-                  </button>
-                </form>
-              )}
-            </div>
-            <div className="hdCard">
-              <h2>Activity</h2>
-              {focus.history?.map((h, i) => (
-                <div className="hdRow" key={i}>
-                  <b>
-                    {h.role} · {h.action}
-                  </b>{" "}
-                  <span>{h.at}</span>
-                  <p className="hdDesc">{h.note}</p>
-                </div>
-              ))}
-              {focus.state !== "Closed" && (
-                <>
                   <label>
-                    Message to reporter
+                    {modal === "resolve"
+                      ? "What was fixed?"
+                      : "Note to reporter (optional)"}
                     <textarea
+                      rows={3}
+                      required={modal === "resolve"}
                       maxLength={600}
-                      value={note}
-                      placeholder="Add an update or describe the fix"
-                      onChange={(e) => write(e.target.value)}
+                      value={update}
+                      onChange={(e) => edit(e.target.value)}
+                      placeholder={
+                        modal === "resolve"
+                          ? "Describe the fix for the reporter"
+                          : "Add a short update…"
+                      }
                     />
                   </label>
+                  {error && <p role="alert">{error}</p>}
                   <div className="hdLine">
-                    <button
-                      disabled={!note.trim() || busy}
-                      onClick={() => action("comment")}
-                    >
-                      Send comment
+                    <button type="button" disabled={busy} onClick={dismiss}>
+                      Cancel
                     </button>
-                    {focus.state === "Assigned" && (
-                      <button
-                        className="hdGo"
-                        disabled={busy}
-                        onClick={() => action("start")}
-                      >
-                        Start work
-                      </button>
-                    )}
-                    {focus.state === "In progress" && (
-                      <button
-                        className="hdGo"
-                        disabled={busy || !note.trim()}
-                        onClick={() => action("resolve")}
-                      >
-                        Mark resolved
-                      </button>
-                    )}
+                    <button
+                      className="hdGo"
+                      disabled={busy || (modal === "resolve" && !update.trim())}
+                    >
+                      {busy
+                        ? "Saving…"
+                        : modal === "assign"
+                          ? focus.team
+                            ? "Reassign & reset target"
+                            : "Assign ticket"
+                          : modal === "start"
+                            ? "Start work"
+                            : "Send & resolve"}
+                    </button>
                   </div>
-                </>
+                </form>
               )}
-              {focus.state === "Resolved" && (
-                <p>Waiting for the reporter to confirm or reopen.</p>
-              )}
-            </div>
-          </div>
+            </Modal>
+          )}
         </div>
       ) : (
         <>
@@ -460,6 +809,17 @@ export default function Helpdesk() {
                 onClick={() => select(k)}
               >
                 <span>{k}</span>
+                {[
+                  k === "Active"
+                    ? ClipboardList
+                    : k === "Open"
+                      ? Inbox
+                      : k === "Overdue"
+                        ? AlertCircle
+                        : CheckCircle2,
+                ].map((I) => (
+                  <I key={k} />
+                ))}
                 <b className={k === "Overdue" ? "hdLate" : ""}>
                   {data
                     ? rows.filter((x) =>
@@ -476,13 +836,16 @@ export default function Helpdesk() {
           </div>
           <div className="hdCard">
             <div className="hdLine">
-              <input
-                type="search"
-                aria-label="Search tickets"
-                placeholder="Ticket, flat, issue, technician…"
-                value={q}
-                onChange={(e) => search(e.target.value)}
-              />
+              <label className="hdFind">
+                <Search />
+                <input
+                  type="search"
+                  aria-label="Search tickets"
+                  placeholder="Ticket, flat, issue, technician…"
+                  value={q}
+                  onChange={(e) => search(e.target.value)}
+                />
+              </label>
               <select
                 aria-label="Ticket status"
                 value={filter}
@@ -496,7 +859,7 @@ export default function Helpdesk() {
                 disabled={!list.length || busy}
                 onClick={() => report(list, data!.zone)}
               >
-                Excel · {list.length}
+                <Download /> Excel · {list.length}
               </button>
             </div>
             {!list.length && (
@@ -504,9 +867,19 @@ export default function Helpdesk() {
                 {busy
                   ? "Loading tickets…"
                   : data
-                    ? "No matches. Choose All or clear your search."
+                    ? "No tickets match this view."
                     : "Refresh to load tickets."}
               </p>
+            )}
+            {data && !busy && !list.length && (filter !== "All" || q) && (
+              <button
+                onClick={() => {
+                  select("All");
+                  search("");
+                }}
+              >
+                Show all tickets
+              </button>
             )}
             {list.map((x) => (
               <button
@@ -516,28 +889,37 @@ export default function Helpdesk() {
                 onClick={() => void run("view", { id: String(x.id) })}
               >
                 <div>
-                  <small>
-                    #{x.id} · {x.priority} {x.attached ? " · Photo" : ""}
-                  </small>
-                  <h3>
-                    {x.category} · {x.place}
-                  </h3>
-                  <span>{x.description.slice(0, 100)}</span>
+                  <div className="hdFlex">
+                    <small>#{x.id}</small>
+                    <strong>{x.category}</strong>
+                    {x.attached && <Paperclip aria-label="Photo" />}
+                    <Badge value={x.priority} />
+                  </div>
+                  <p className="hdCut">{x.description}</p>
+                  <span>
+                    {x.place} · {x.from}
+                  </span>
                 </div>
                 <div>
                   <strong>{x.assignee || "Unassigned"}</strong>
-                  <br />
-                  <span className={x.overdue ? "hdLate" : ""}>
-                    {x.overdue ? "Overdue · " : x.due ? "Due · " : "Updated · "}
-                    {x.due || x.updated}
-                  </span>
+                  <p className={x.overdue ? "hdLate" : ""}>
+                    {x.overdue
+                      ? "Overdue · "
+                      : x.due && live(x)
+                        ? "Due · "
+                        : "Updated · "}
+                    {date(x.due && live(x) ? x.due : x.updated)}
+                  </p>
                 </div>
-                <b>{x.state} ›</b>
+                <div className="hdFlex">
+                  <Badge value={x.state} />
+                  <ChevronRight />
+                </div>
               </button>
             ))}
           </div>
         </>
       )}
-    </section>
+    </div>
   );
 }
