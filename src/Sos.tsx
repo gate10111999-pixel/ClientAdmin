@@ -3,6 +3,7 @@ import { request } from "./auth/api";
 import "./sos.css";
 type AlertRow = {
   id: number;
+  flagged?: boolean;
   state: string;
   location: string;
   category: string;
@@ -23,6 +24,28 @@ const kinds: Record<string, string> = {
   security: "Security",
   help: "Other help",
 };
+function pulse(ctx: AudioContext) {
+  const tone = ctx.createOscillator(),
+    vol = ctx.createGain(),
+    now = ctx.currentTime;
+  tone.connect(vol).connect(ctx.destination);
+  vol.gain.setValueAtTime(0, now);
+  for (let i = 0; i < 4; i++) {
+    const t = now + i * 0.5;
+    tone.frequency.setValueAtTime(720, t);
+    tone.frequency.linearRampToValueAtTime(1090, t + 0.38);
+    vol.gain.setValueAtTime(0, t);
+    vol.gain.linearRampToValueAtTime(0.23, t + 0.015);
+    vol.gain.setValueAtTime(0.23, t + 0.34);
+    vol.gain.linearRampToValueAtTime(0, t + 0.38);
+  }
+  tone.start(now);
+  tone.stop(now + 2);
+  return () => {
+    tone.disconnect();
+    vol.disconnect();
+  };
+}
 export default function Sos({ history }: { history: boolean }) {
   const [data, set] = useState<Board>(),
     [busy, wait] = useState(false),
@@ -50,7 +73,7 @@ export default function Sos({ history }: { history: boolean }) {
     void load();
     const timer = setInterval(() => {
       if (!document.hidden) void load();
-    }, 8000);
+    }, 3000);
     const resume = () => {
       if (!document.hidden) void load();
     };
@@ -61,6 +84,64 @@ export default function Sos({ history }: { history: boolean }) {
     };
   }, [load]);
   const active = data?.items.filter((x) => x.state !== "Resolved") ?? [];
+  const ctx = useRef<AudioContext | null>(null);
+  const [armed, arm] = useState(false),
+    [blocked, block] = useState(false);
+  const test = async () => {
+    try {
+      const a = (ctx.current ??= new AudioContext());
+      a.onstatechange = () => {
+        if (ctx.current === a) arm(a.state === "running");
+      };
+      await a.resume();
+      if (ctx.current !== a) return;
+      if (a.state !== "running") throw Error();
+      arm(true);
+      block(false);
+      if (!active.some((x) => x.state === "Open")) pulse(a);
+    } catch {
+      block(true);
+      arm(false);
+    }
+  };
+  useEffect(
+    () => () => {
+      const a = ctx.current;
+      ctx.current = null;
+      if (a) {
+        a.onstatechange = null;
+        void a.close();
+      }
+    },
+    [],
+  );
+  const live = active.some((x) => x.state === "Open" && x.category !== "drill");
+  const drill = active.find(
+    (x) => x.state === "Open" && x.category === "drill",
+  )?.id;
+  const played = useRef<number>(0);
+  useEffect(() => {
+    const a = ctx.current;
+    if (!a || !armed) return;
+    let cancel: (() => void) | undefined;
+    const ring = () => {
+      cancel?.();
+      if (document.hidden || a.state !== "running") return;
+      if (live) cancel = pulse(a);
+      else if (drill && played.current !== drill) {
+        played.current = drill;
+        cancel = pulse(a);
+      }
+    };
+    ring();
+    const timer = window.setInterval(ring, 4000);
+    document.addEventListener("visibilitychange", ring);
+    return () => {
+      cancel?.();
+      clearInterval(timer);
+      document.removeEventListener("visibilitychange", ring);
+    };
+  }, [armed, live, drill]);
   if (!history && !active.length && !error) return null;
   return (
     <section className="sosBoard" aria-label="Resident alerts">
@@ -72,6 +153,14 @@ export default function Sos({ history }: { history: boolean }) {
           Refresh
         </button>
       </header>
+      {armed ? (
+        <p role="status">SOS sound enabled while this tab is visible</p>
+      ) : (
+        <button onClick={() => void test()}>Enable &amp; test SOS sound</button>
+      )}
+      {blocked && (
+        <p role="alert">Audio unavailable. Check browser sound settings.</p>
+      )}
       {error && <p role="alert">{error}</p>}
       {history && (
         <p>
@@ -104,6 +193,12 @@ export default function Sos({ history }: { history: boolean }) {
                 <p>
                   {x.opened} · {x.state}
                 </p>
+                {x.flagged && (
+                  <p role="alert">
+                    Resident reported an accidental tap. Verify directly before
+                    resolving.
+                  </p>
+                )}
                 {x.ack && (
                   <p>
                     Acknowledged by {x.ack} #{x.actor}
